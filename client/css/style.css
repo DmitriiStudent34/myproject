@@ -1,0 +1,227 @@
+/* Основные цвета */
+:root {
+    --color-primary: #b8173d;
+    --color-primary-dark: #98122f;
+    --color-navy: #193956;
+    --color-text: #26364a;
+    --color-muted: #687789;
+    --color-background: #f3f5f7;
+    --color-white: #ffffff;
+    --color-border: #dce2e8;
+    --shadow: 0 8px 24px rgba(25, 57, 86, 0.10);
+}
+
+/* Общие настройки */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--color-text);
+    background: var(--color-background);
+}
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+/* Верхняя часть страницы */
+.header {
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header_logo {
+    display: block;
+    width: 190px;
+    max-width: 45vw;
+    height: auto;
+    object-fit: contain;
+}
+
+.header_label {
+    color: var(--color-navy);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+/* Основная область страницы входа */
+.login-page {
+    min-height: calc(100vh - 82px);
+    padding: 48px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-navy);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 430px;
+}
+
+.login-title {
+    margin: 0 0 12px;
+    color: var(--color-white);
+    font-size: 28px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.login-description {
+    margin: 0 0 28px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Форма авторизации */
+.login-form {
+    padding: 30px;
+    background: var(--color-white);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.login-form_title {
+    margin: 0 0 8px;
+    color: var(--color-navy);
+    font-size: 22px;
+}
+
+.login-form_description {
+    margin: 0 0 24px;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.form-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--color-text);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(184, 23, 61, 0.10);
+}
+
+.form-input::placeholder {
+    color: #9aa5b1;
+}
+
+/* Кнопки */
+.button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+}
+
+.button--primary {
+    width: 100%;
+    color: var(--color-white);
+    background: var(--color-primary);
+}
+
+.button--primary:hover {
+    background: var(--color-primary-dark);
+}
+
+/* Сообщения формы */
+.form-message {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.form-message--error {
+    color: #b42318;
+}
+
+.form-message--success {
+    color: #18794e;
+}
+
+/* Подвал */
+.footer {
+    padding: 18px 20px;
+    color: var(--color-muted);
+    background: var(--color-white);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Адаптация для небольших экранов */
+@media (max-width: 600px) {
+    .header {
+        min-height: 68px;
+        padding: 12px 18px;
+    }
+
+    .header_logo {
+        width: 155px;
+    }
+
+    .header_label {
+        font-size: 11px;
+    }
+
+    .login-page {
+        min-height: calc(100vh - 68px);
+        padding: 32px 16px;
+    }
+
+    .login-title {
+        font-size: 23px;
+    }
+
+    .login-form {
+        padding: 22px;
+    }
+}
