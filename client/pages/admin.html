@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет администратора</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="header_logo">
+            <img src="../images/logo.jpg" alt="Логотип университета">
+        </div>
+        <div class="header_label">ЛИЧНЫЙ КАБИНЕТ</div>
+    </header>
+
+    <main class="login-page">
+        <section class="login-container">
+            <h1>Панель администратора</h1>
+
+            <div id="userInfo"></div>
+
+            <button class="button button--primary" id="logoutButton">
+                Выйти из системы
+            </button>
+        </section>
+    </main>
+
+    <script>
+        async function checkUser() {
+            const response = await fetch('/api/auth/me', {
+                credentials: 'include'
+            });
+
+            if (!response.ok) {
+                window.location.href = '/';
+                return;
+            }
+
+            const data = await response.json();
+
+            if (data.user.role_code !== 'ADMIN') {
+                window.location.href = '/';
+                return;
+            }
+
+            document.getElementById('userInfo').textContent =
+                'Пользователь: ' + data.user.login +
+                ' | Роль: ' + data.user.role_title;
+        }
+
+        document.getElementById('logoutButton')
+            .addEventListener('click', async () => {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                window.location.href = '/';
+            });
+
+        checkUser();
+    </script>
+
+</body>
+</html>
