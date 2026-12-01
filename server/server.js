@@ -6,6 +6,7 @@ require('dotenv').config({
 const express = require('express');
 const session = require('express-session');
 const pool = require('./config/db');
+const authRoutes = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +26,14 @@ app.use(session({
 
 // Обработка JSON-запросов
 app.use(express.json());
+
+// Авторизация
+app.use('/api/auth', authRoutes);
+
+// Раздача клиентской части приложения
+app.use(express.static(
+    require('path').resolve(__dirname, '..', 'client')
+));
 
 // Проверка работы сервера
 app.get('/', (req, res) => {
