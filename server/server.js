@@ -4,20 +4,34 @@ require('dotenv').config({
 });
 
 const express = require('express');
+const session = require('express-session');
 const pool = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Настройка сессий пользователей
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false,
+        maxAge: 8 * 60 * 60 * 1000
+    }
+}));
 
 // Обработка JSON-запросов
 app.use(express.json());
 
 // Проверка работы сервера
 app.get('/', (req, res) => {
-    res.send('Сервер веб-приложения работает!');
+    res.send('Сервер веб-приложения работает');
 });
 
-// Проверка подключения к PostgreSQL
+// Проверка подключения к БД
 app.get('/api/health', async (req, res) => {
     try {
         const result = await pool.query(
@@ -31,7 +45,7 @@ app.get('/api/health', async (req, res) => {
             serverTime: result.rows[0].server_time
         });
     } catch (error) {
-        console.error('Ошибка подключения к БД:', error.message);
+        console.error('Ошибка подключения к БД:', error);
 
         res.status(500).json({
             status: 'ERROR',
