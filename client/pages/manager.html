@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет руководителя</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header_logo">
+        <img src="../images/logo.jpg" alt="Логотип университета">
+    </div>
+    <div class="header_label">ЛИЧНЫЙ КАБИНЕТ</div>
+</header>
+
+<main class="login-page">
+    <section class="login-container">
+        <h1>Личный кабинет руководителя</h1>
+
+        <div id="userInfo">
+            Загрузка данных...
+        </div>
+
+        <button class="button button--primary" id="logoutButton">
+            Выйти из системы
+        </button>
+    </section>
+</main>
+
+<script>
+async function checkUser() {
+    try {
+        const response = await fetch('/api/auth/me', {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            window.location.href = '/';
+            return;
+        }
+
+        const data = await response.json();
+
+        if (data.user.role_code !== 'MANAGER') {
+            window.location.href = '/';
+            return;
+        }
+
+        await loadManagerProfile();
+
+    } catch (error) {
+        document.getElementById('userInfo').textContent =
+            'Не удалось проверить авторизацию';
+    }
+}
+
+async function loadManagerProfile() {
+    const container = document.getElementById('userInfo');
+
+    try {
+        const response = await fetch('/api/manager/profile', {
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Ошибка загрузки профиля');
+        }
+
+        const manager = data.manager;
+
+        container.innerHTML = `
+            <div class="profile-info">
+                <p><strong>ФИО:</strong> ${manager.fullName || 'Не указано'}</p>
+                <p><strong>Дата рождения:</strong> ${manager.birthDate
+                    ? new Date(manager.birthDate).toLocaleDateString('ru-RU')
+                    : 'Не указана'}</p>
+                <p><strong>Телефон:</strong> ${manager.phone || 'Не указан'}</p>
+                <p><strong>Должность:</strong> ${manager.position || 'Не указана'}</p>
+            </div>
+        `;
+
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+document.getElementById('logoutButton').addEventListener('click', async () => {
+    await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+    });
+
+    window.location.href = '/';
+});
+
+checkUser();
+</script>
+
+</body>
+</html>
