@@ -22,6 +22,7 @@ async function checkUser() {
         }
 
         await loadManagerProfile();
+        await loadStatistics();
 
     } catch (error) {
         managerInfo.textContent = 'Ошибка проверки авторизации';
@@ -44,14 +45,93 @@ async function loadManagerProfile() {
 
         const manager = data.manager;
 
-		managerInfo.textContent =
-			'Пользователь системы: ' +
-			manager.fullName + ' — ' +
-			(manager.position || 'Должность не указана');
+        managerInfo.textContent =
+            'Пользователь системы: ' +
+            manager.fullName + ' — ' +
+            (manager.position || 'Должность не указана');
 
     } catch (error) {
         managerInfo.textContent = 'Не удалось загрузить профиль';
         console.error(error);
+    }
+}
+
+// Загрузка общей статистики обращений
+async function loadStatistics() {
+    const statisticsContent =
+        document.getElementById('statisticsContent');
+
+    try {
+        const response = await fetch('/api/manager/statistics', {
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || 'Ошибка загрузки статистики'
+            );
+        }
+
+        const statistics = data.statistics;
+
+        statisticsContent.innerHTML = `
+            <div class="manager-statistics">
+
+                <div class="stat-card">
+                    <div class="stat-card-title">
+                        Всего обращений
+                    </div>
+                    <div class="stat-card-value">
+                        ${statistics.total_appeals}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-title">
+                        Новые обращения
+                    </div>
+                    <div class="stat-card-value">
+                        ${statistics.new_appeals}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-title">
+                        В обработке
+                    </div>
+                    <div class="stat-card-value">
+                        ${statistics.processing_appeals}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-title">
+                        Обработанные
+                    </div>
+                    <div class="stat-card-value">
+                        ${statistics.completed_appeals}
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-title">
+                        Без статуса
+                    </div>
+                    <div class="stat-card-value">
+                        ${statistics.without_status}
+                    </div>
+                </div>
+
+            </div>
+        `;
+
+    } catch (error) {
+        statisticsContent.textContent =
+            'Не удалось загрузить статистику';
+
+        console.error('Ошибка загрузки статистики:', error);
     }
 }
 
@@ -98,5 +178,3 @@ managerTabs.forEach(tab => {
 
 // Запуск
 checkUser();
-
-

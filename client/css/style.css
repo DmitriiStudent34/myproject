@@ -342,3 +342,31 @@ input {
         font-size: 19px;
     }
 }
+
+/* Статистика в кабинете руководителя */
+.manager-statistics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.stat-card {
+    padding: 22px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.stat-card-title {
+    margin-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.stat-card-value {
+    color: var(--color-navy);
+    font-size: 30px;
+    font-weight: 700;
+}
+

@@ -65,20 +65,39 @@ router.get('/statistics', async (req, res) => {
         const result = await pool.query(
             `SELECT
                 COUNT(*) AS total_appeals,
+
                 COUNT(*) FILTER (
-                    WHERE latest.status_title = 'Новое'
+                    WHERE latest.status_title IN (
+                        'Новое',
+                        'Зарегистрировано'
+                    )
                 ) AS new_appeals,
+
                 COUNT(*) FILTER (
-                    WHERE latest.status_title = 'В обработке'
+                    WHERE latest.status_title IN (
+                        'В работе',
+                        'Ожидает уточнения'
+                    )
                 ) AS processing_appeals,
+
                 COUNT(*) FILTER (
-                    WHERE latest.status_title = 'Завершено'
-                ) AS completed_appeals
+                    WHERE latest.status_title IN (
+                        'Рассмотрено',
+                        'Закрыто'
+                    )
+                ) AS completed_appeals,
+
+                COUNT(*) FILTER (
+                    WHERE latest.status_title IS NULL
+                ) AS without_status
+
              FROM appeals a
+
              LEFT JOIN LATERAL (
                 SELECT sa.title AS status_title
                 FROM historyapp h
-                INNER JOIN statusesapp sa ON sa.id = h.statusid
+                INNER JOIN statusesapp sa
+                    ON sa.id = h.statusid
                 WHERE h.appealid = a.id
                 ORDER BY h.changedat DESC, h.id DESC
                 LIMIT 1
