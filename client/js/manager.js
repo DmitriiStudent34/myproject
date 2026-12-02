@@ -3,6 +3,7 @@ const managerInfo = document.getElementById('managerInfo');
 const logoutButton = document.getElementById('logoutButton');
 
 let appealsLoaded = false;
+let employeesLoaded = false;
 
 // Экранирование HTML
 function escapeHtml(value) {
@@ -22,7 +23,9 @@ function escapeHtml(value) {
 function formatDate(value) {
     if (!value) return 'Не указана';
 
-    return new Date(value).toLocaleDateString('ru-RU');
+    return new Date(value).toLocaleDateString('ru-RU', {
+        timeZone: 'UTC'
+    });
 }
 
 // Проверка пользователя
@@ -91,7 +94,7 @@ async function loadStatistics() {
         const statistics = data.statistics;
 
         if (!statistics) {
-            throw new Error('Сервер не вернул данные статистики');
+            throw new Error('Нет данных статистики');
         }
 
         container.innerHTML = `
@@ -145,8 +148,6 @@ async function loadAppeals() {
         }
 
         const data = await response.json();
-
-        // Сервер возвращает массив внутри свойства appeals
         const appeals = data.appeals || [];
 
         if (!appeals.length) {
@@ -225,6 +226,7 @@ async function loadEmployees() {
 
         if (!employees.length) {
             container.textContent = 'Сотрудники не найдены.';
+            employeesLoaded = true;
             return;
         }
 
@@ -233,8 +235,12 @@ async function loadEmployees() {
                 <table class="appeals-table">
                     <thead>
                         <tr>
-                            <th>Сотрудник</th>
+                            <th>ФИО сотрудника</th>
+                            <th>Дата рождения</th>
+                            <th>Рабочий телефон</th>
                             <th>Должность</th>
+                            <th>Обращения</th>
+                            <th>Ответы</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -244,7 +250,11 @@ async function loadEmployees() {
             html += `
                 <tr>
                     <td>${escapeHtml(employee.fullName)}</td>
+                    <td>${formatDate(employee.birthdt)}</td>
+                    <td>${escapeHtml(employee.wrkphone || 'Не указан')}</td>
                     <td>${escapeHtml(employee.position || 'Не указана')}</td>
+                    <td>${escapeHtml(employee.appeal_count ?? 0)}</td>
+                    <td>${escapeHtml(employee.message_count ?? 0)}</td>
                 </tr>
             `;
         });
@@ -256,10 +266,11 @@ async function loadEmployees() {
         `;
 
         container.innerHTML = html;
+        employeesLoaded = true;
 
     } catch (error) {
         console.error('Ошибка загрузки сотрудников:', error);
-        container.textContent = 'Не удалось загрузить сотрудников.';
+        container.textContent = 'Не удалось загрузить список сотрудников.';
     }
 }
 
@@ -284,13 +295,13 @@ document.querySelectorAll('.manager-tab').forEach(tab => {
             await loadAppeals();
         }
 
-        if (sectionId === 'employees') {
+        if (sectionId === 'employees' && !employeesLoaded) {
             await loadEmployees();
         }
     });
 });
 
-// Открытие отдельной страницы с подробностями обращения
+// Открытие страницы с обращением
 document.getElementById('appealsContent')
     .addEventListener('click', event => {
 

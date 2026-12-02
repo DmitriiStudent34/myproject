@@ -1,36 +1,39 @@
 
 const express = require('express');
-const pool = require('../config/db');
-const { checkRole } = require('../middleware/auth');
-
 const router = express.Router();
 
-// Доступ только руководителю
-router.use(checkRole('MANAGER'));
+const pool = require('../config/db');
+const { checkRole } = require('../middleware/auth');
 
 // Формирование ФИО в формате Фамилия И.О.
 function formatName(lastName, firstName, middleName) {
     const firstInitial = firstName
-        ? firstName.trim().charAt(0).toUpperCase() + '.'
+        ? `${firstName.trim().charAt(0)}.`
         : '';
 
     const middleInitial = middleName
-        ? middleName.trim().charAt(0).toUpperCase() + '.'
+        ? `${middleName.trim().charAt(0)}.`
         : '';
 
     return [
         lastName,
-        firstInitial + middleInitial
+        firstInitial,
+        middleInitial
     ].filter(Boolean).join(' ');
 }
 
-// Получение профиля руководителя
+// Все маршруты доступны только руководителю
+router.use(checkRole('MANAGER'));
+
+
+// =====================================================
+// ПРОФИЛЬ РУКОВОДИТЕЛЯ
+// =====================================================
+
 router.get('/profile', async (req, res) => {
     try {
-        const accountId = req.session.user.id;
-
-        const result = await pool.query(
-            `SELECT
+        const result = await pool.query(`
+            SELECT
                 e.id,
                 e.lstnm,
                 e.frstnm,
@@ -38,87 +41,80 @@ router.get('/profile', async (req, res) => {
                 e.birthdt,
                 e.wrkphone,
                 p.title AS position
-             FROM employees e
-             LEFT JOIN positions p ON p.id = e.positionid
-             WHERE e.accountid = $1`,
-            [accountId]
-        );
+            FROM employees e
+            JOIN login l ON l.id = e.accountid
+            LEFT JOIN positions p ON p.id = e.positionid
+            WHERE l.id = $1
+        `, [req.session.user.id]);
 
         if (result.rows.length === 0) {
             return res.status(404).json({
-                message: 'Данные руководителя не найдены'
+                message: 'Профиль руководителя не найден'
             });
         }
 
-        const employee = result.rows[0];
+        const manager = result.rows[0];
+
+        manager.fullName = formatName(
+            manager.lstnm,
+            manager.frstnm,
+            manager.mddlnm
+        );
 
         res.json({
-            manager: {
-                id: employee.id,
-                fullName: [
-                    employee.lstnm,
-                    employee.frstnm,
-                    employee.mddlnm
-                ].filter(Boolean).join(' '),
-                birthDate: employee.birthdt,
-                phone: employee.wrkphone,
-                position: employee.position
-            }
+            ...manager,
+            manager
         });
 
     } catch (error) {
         console.error('Ошибка получения профиля руководителя:', error);
 
         res.status(500).json({
-            message: 'Не удалось получить данные руководителя'
+            message: 'Ошибка получения профиля руководителя'
         });
     }
 });
 
-// Общая статистика обращений
+
+// =====================================================
+// СТАТИСТИКА ОБРАЩЕНИЙ
+// =====================================================
+
 router.get('/statistics', async (req, res) => {
     try {
-        const result = await pool.query(
-            `SELECT
-                COUNT(*) AS total_appeals,
+        const result = await pool.query(`
+            SELECT
+                COUNT(a.id) AS total_appeals,
 
-                COUNT(*) FILTER (
-                    WHERE latest.status_title IN (
-                        'Новое',
-                        'Зарегистрировано'
-                    )
+                COUNT(a.id) FILTER (
+                    WHERE s.title IN ('Новое', 'Зарегистрировано')
                 ) AS new_appeals,
 
-                COUNT(*) FILTER (
-                    WHERE latest.status_title IN (
-                        'В работе',
-                        'Ожидает уточнения'
-                    )
+                COUNT(a.id) FILTER (
+                    WHERE s.title IN ('В работе', 'Ожидает уточнения')
                 ) AS processing_appeals,
 
-                COUNT(*) FILTER (
-                    WHERE latest.status_title IN (
-                        'Рассмотрено',
-                        'Закрыто'
-                    )
+                COUNT(a.id) FILTER (
+                    WHERE s.title IN ('Рассмотрено', 'Закрыто')
                 ) AS completed_appeals,
 
-                COUNT(*) FILTER (
-                    WHERE latest.status_title IS NULL
+                COUNT(a.id) FILTER (
+                    WHERE s.id IS NULL
                 ) AS without_status
 
-             FROM appeals a
+            FROM appeals a
 
-             LEFT JOIN LATERAL (
-                SELECT sa.title AS status_title
+            LEFT JOIN LATERAL (
+                SELECT h.statusid
                 FROM historyapp h
-                INNER JOIN statusesapp sa
-                    ON sa.id = h.statusid
                 WHERE h.appealid = a.id
                 ORDER BY h.changedat DESC, h.id DESC
                 LIMIT 1
-             ) latest ON TRUE`
-        );
+            ) last_history ON TRUE
+
+            LEFT JOIN statusesapp s
+                ON s.id = last_history.statusid
+        `);
 
         res.json({
             statistics: result.rows[0]
@@ -128,88 +124,98 @@ router.get('/statistics', async (req, res) => {
         console.error('Ошибка получения статистики:', error);
 
         res.status(500).json({
-            message: 'Не удалось получить статистику'
+            message: 'Ошибка получения статистики'
         });
     }
 });
 
-// Список обращений
+
+// =====================================================
+// СПИСОК ОБРАЩЕНИЙ
+// =====================================================
+
 router.get('/appeals', async (req, res) => {
     try {
-        const result = await pool.query(
-            `SELECT
+        const result = await pool.query(`
+            SELECT
                 a.id,
                 a.regnumber,
                 a.regdt,
                 a.apptxt,
 
-                concat_ws(
+                CONCAT_WS(
                     ' ',
                     p.lstnm,
-                    CASE
-                        WHEN p.frstnm IS NOT NULL
-                        THEN LEFT(BTRIM(p.frstnm), 1) || '.'
-                    END,
-                    CASE
-                        WHEN p.mddlnm IS NOT NULL
-                        THEN LEFT(BTRIM(p.mddlnm), 1) || '.'
-                    END
+                    LEFT(BTRIM(p.frstnm), 1) || '.',
+                    LEFT(BTRIM(p.mddlnm), 1) || '.'
                 ) AS parent_name,
 
                 c.title AS category,
                 t.title AS topic,
                 pr.title AS priority,
 
-                concat_ws(
-                    ' ',
-                    e.lstnm,
-                    CASE
-                        WHEN e.frstnm IS NOT NULL
-                        THEN LEFT(BTRIM(e.frstnm), 1) || '.'
-                    END,
-                    CASE
-                        WHEN e.mddlnm IS NOT NULL
-                        THEN LEFT(BTRIM(e.mddlnm), 1) || '.'
-                    END
-                ) AS employee_name,
+                CASE
+                    WHEN e.id IS NOT NULL THEN
+                        CONCAT_WS(
+                            ' ',
+                            e.lstnm,
+                            LEFT(BTRIM(e.frstnm), 1) || '.',
+                            LEFT(BTRIM(e.mddlnm), 1) || '.'
+                        )
+                    ELSE ''
+                END AS employee_name,
 
-                COALESCE(
-                    (
-                        SELECT sa.title
-                        FROM historyapp h
-                        INNER JOIN statusesapp sa
-                            ON sa.id = h.statusid
-                        WHERE h.appealid = a.id
-                        ORDER BY h.changedat DESC, h.id DESC
-                        LIMIT 1
-                    ),
-                    'Не указан'
-                ) AS status
+                s.title AS status
 
-             FROM appeals a
-             INNER JOIN parents p ON p.id = a.parentid
-             LEFT JOIN categories c ON c.id = a.categoryid
-             LEFT JOIN topics t ON t.id = a.topicid
-             LEFT JOIN priorities pr ON pr.id = a.priorityid
-             LEFT JOIN employees e ON e.id = a.employeeid
+            FROM appeals a
 
-             ORDER BY a.regdt DESC, a.id DESC`
-        );
+            LEFT JOIN parents p
+                ON p.id = a.parentid
+
+            LEFT JOIN categories c
+                ON c.id = a.categoryid
+
+            LEFT JOIN topics t
+                ON t.id = a.topicid
+
+            LEFT JOIN priorities pr
+                ON pr.id = a.priorityid
+
+            LEFT JOIN employees e
+                ON e.id = a.employeeid
+
+            LEFT JOIN LATERAL (
+                SELECT h.statusid
+                FROM historyapp h
+                WHERE h.appealid = a.id
+                ORDER BY h.changedat DESC, h.id DESC
+                LIMIT 1
+            ) last_history ON TRUE
+
+            LEFT JOIN statusesapp s
+                ON s.id = last_history.statusid
+
+            ORDER BY a.regdt DESC, a.id DESC
+        `);
 
         res.json({
             appeals: result.rows
         });
 
     } catch (error) {
-        console.error('Ошибка получения обращений руководителем:', error);
+        console.error('Ошибка получения обращений:', error);
 
         res.status(500).json({
-            message: 'Не удалось получить список обращений'
+            message: 'Ошибка получения обращений'
         });
     }
 });
 
-// Подробная информация об одном обращении
+
+// =====================================================
+// ПОДРОБНОСТИ ОТДЕЛЬНОГО ОБРАЩЕНИЯ
+// =====================================================
+
 router.get('/appeals/:id', async (req, res) => {
     try {
         const appealId = Number(req.params.id);
@@ -220,88 +226,87 @@ router.get('/appeals/:id', async (req, res) => {
             });
         }
 
-        const result = await pool.query(
-            `SELECT
+        const appealResult = await pool.query(`
+            SELECT
                 a.id,
                 a.regnumber,
                 a.regdt,
                 a.apptxt,
 
-                concat_ws(
+                CONCAT_WS(
                     ' ',
                     p.lstnm,
-                    CASE
-                        WHEN p.frstnm IS NOT NULL
-                        THEN LEFT(BTRIM(p.frstnm), 1) || '.'
-                    END,
-                    CASE
-                        WHEN p.mddlnm IS NOT NULL
-                        THEN LEFT(BTRIM(p.mddlnm), 1) || '.'
-                    END
+                    LEFT(BTRIM(p.frstnm), 1) || '.',
+                    LEFT(BTRIM(p.mddlnm), 1) || '.'
                 ) AS parent_name,
 
                 c.title AS category,
                 t.title AS topic,
                 pr.title AS priority,
 
-                concat_ws(
-                    ' ',
-                    e.lstnm,
-                    CASE
-                        WHEN e.frstnm IS NOT NULL
-                        THEN LEFT(BTRIM(e.frstnm), 1) || '.'
-                    END,
-                    CASE
-                        WHEN e.mddlnm IS NOT NULL
-                        THEN LEFT(BTRIM(e.mddlnm), 1) || '.'
-                    END
-                ) AS employee_name,
+                CASE
+                    WHEN e.id IS NOT NULL THEN
+                        CONCAT_WS(
+                            ' ',
+                            e.lstnm,
+                            LEFT(BTRIM(e.frstnm), 1) || '.',
+                            LEFT(BTRIM(e.mddlnm), 1) || '.'
+                        )
+                    ELSE ''
+                END AS employee_name,
 
-                COALESCE(
-                    (
-                        SELECT sa.title
-                        FROM historyapp h
-                        INNER JOIN statusesapp sa
-                            ON sa.id = h.statusid
-                        WHERE h.appealid = a.id
-                        ORDER BY h.changedat DESC, h.id DESC
-                        LIMIT 1
-                    ),
-                    'Не указан'
-                ) AS status
+                s.title AS status
 
-             FROM appeals a
-             INNER JOIN parents p ON p.id = a.parentid
-             LEFT JOIN categories c ON c.id = a.categoryid
-             LEFT JOIN topics t ON t.id = a.topicid
-             LEFT JOIN priorities pr ON pr.id = a.priorityid
-             LEFT JOIN employees e ON e.id = a.employeeid
+            FROM appeals a
 
-             WHERE a.id = $1`,
-            [appealId]
-        );
+            LEFT JOIN parents p
+                ON p.id = a.parentid
 
-        if (result.rows.length === 0) {
+            LEFT JOIN categories c
+                ON c.id = a.categoryid
+
+            LEFT JOIN topics t
+                ON t.id = a.topicid
+
+            LEFT JOIN priorities pr
+                ON pr.id = a.priorityid
+
+            LEFT JOIN employees e
+                ON e.id = a.employeeid
+
+            LEFT JOIN LATERAL (
+                SELECT h.statusid
+                FROM historyapp h
+                WHERE h.appealid = a.id
+                ORDER BY h.changedat DESC, h.id DESC
+                LIMIT 1
+            ) last_history ON TRUE
+
+            LEFT JOIN statusesapp s
+                ON s.id = last_history.statusid
+
+            WHERE a.id = $1
+        `, [appealId]);
+
+        if (appealResult.rows.length === 0) {
             return res.status(404).json({
                 message: 'Обращение не найдено'
             });
         }
 
-        // Получение истории изменения статусов
-        const historyResult = await pool.query(
-            `SELECT
-                sa.title AS status,
+        const historyResult = await pool.query(`
+            SELECT
+                s.title AS status,
                 h.changedat
-             FROM historyapp h
-             INNER JOIN statusesapp sa
-                ON sa.id = h.statusid
-             WHERE h.appealid = $1
-             ORDER BY h.changedat ASC, h.id ASC`,
-            [appealId]
-        );
+            FROM historyapp h
+            JOIN statusesapp s
+                ON s.id = h.statusid
+            WHERE h.appealid = $1
+            ORDER BY h.changedat ASC, h.id ASC
+        `, [appealId]);
 
         res.json({
-            appeal: result.rows[0],
+            appeal: appealResult.rows[0],
             history: historyResult.rows
         });
 
@@ -309,54 +314,74 @@ router.get('/appeals/:id', async (req, res) => {
         console.error('Ошибка получения подробностей обращения:', error);
 
         res.status(500).json({
-            message: 'Не удалось получить подробности обращения'
+            message: 'Ошибка получения подробностей обращения'
         });
     }
 });
 
-// Статистика работы сотрудников
+
+// =====================================================
+// СПИСОК СОТРУДНИКОВ
+// =====================================================
+
 router.get('/employees', async (req, res) => {
     try {
-        const result = await pool.query(
-            `SELECT
+        const result = await pool.query(`
+            SELECT
                 e.id,
                 e.lstnm,
                 e.frstnm,
                 e.mddlnm,
-                COUNT(DISTINCT a.id) AS appeal_count,
-                COUNT(DISTINCT m.id) AS message_count
-             FROM employees e
-             LEFT JOIN appeals a ON a.employeeid = e.id
-             LEFT JOIN messagesapp m ON m.employeeid = e.id
-             WHERE e.accountid NOT IN (
-                SELECT id
-                FROM login
-                WHERE roleid IN (3, 4)
-             )
-             GROUP BY e.id, e.lstnm, e.frstnm, e.mddlnm
-             ORDER BY appeal_count DESC, e.lstnm`
-        );
 
-        const employees = result.rows.map(employee => ({
-            ...employee,
-            fullName: formatName(
-                employee.lstnm,
-                employee.frstnm,
-                employee.mddlnm
-            )
-        }));
+                e.birthdt,
+                e.wrkphone,
+
+                p.title AS position,
+
+                CONCAT_WS(
+                    ' ',
+                    e.lstnm,
+                    LEFT(BTRIM(e.frstnm), 1) || '.',
+                    LEFT(BTRIM(e.mddlnm), 1) || '.'
+                ) AS "fullName",
+
+                (
+                    SELECT COUNT(*)
+                    FROM appeals a
+                    WHERE a.employeeid = e.id
+                ) AS appeal_count,
+
+                (
+                    SELECT COUNT(*)
+                    FROM messagesapp m
+                    WHERE m.employeeid = e.id
+                ) AS message_count
+
+            FROM employees e
+
+            LEFT JOIN positions p
+                ON p.id = e.positionid
+
+            LEFT JOIN login l
+                ON l.id = e.accountid
+
+            WHERE l.roleid NOT IN (3, 4)
+
+            ORDER BY e.lstnm, e.frstnm, e.mddlnm
+        `);
 
         res.json({
-            employees
+            employees: result.rows
         });
 
     } catch (error) {
-        console.error('Ошибка получения сотрудников:', error);
+        console.error('Ошибка получения списка сотрудников:', error);
 
         res.status(500).json({
-            message: 'Не удалось получить статистику сотрудников'
+            message: 'Ошибка получения списка сотрудников'
         });
     }
 });
+
 
 module.exports = router;
