@@ -44,9 +44,10 @@ async function loadManagerProfile() {
 
         const manager = data.manager;
 
-        managerInfo.textContent =
-            manager.fullName + ' — ' +
-            (manager.position || 'Должность не указана');
+		managerInfo.textContent =
+			'Пользователь системы: ' +
+			manager.fullName + ' — ' +
+			(manager.position || 'Должность не указана');
 
     } catch (error) {
         managerInfo.textContent = 'Не удалось загрузить профиль';
@@ -73,5 +74,29 @@ logoutButton.addEventListener('click', async () => {
     }
 });
 
+// Переключение вкладок в кабинете руководителя
+const managerTabs = document.querySelectorAll('.manager-tab');
+const managerSections = document.querySelectorAll('.manager-section');
+
+managerTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        const targetTab = tab.dataset.tab;
+
+        managerTabs.forEach(item => {
+            item.classList.remove('active');
+        });
+
+        managerSections.forEach(section => {
+            section.classList.remove('active');
+        });
+
+        tab.classList.add('active');
+
+        document.getElementById(targetTab).classList.add('active');
+    });
+});
+
 // Запуск
 checkUser();
+
+

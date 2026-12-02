@@ -7,94 +7,98 @@
     <title>Личный кабинет руководителя</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
+
 <body class="manager-page">
 
-<header class="header">
-    <div class="header_logo">
-        <img src="../images/logo.jpg" alt="Логотип университета">
+    <header class="header">
+        <div class="header_logo">
+            <img src="../images/logo.jpg" alt="Логотип университета">
+        </div>
+
+        <div class="header_label">
+            ЛИЧНЫЙ КАБИНЕТ
+        </div>
+    </header>
+
+    <div class="manager-profile" id="managerInfo">
+        Загрузка профиля...
     </div>
 
-    <div class="header_label">
-        ЛИЧНЫЙ КАБИНЕТ
-    </div>
-</header>
+    <main class="manager-content">
 
-<div class="manager-profile" id="managerInfo">
-    Загрузка профиля...
-</div>
+        <!-- Навигация по разделам -->
+        <nav class="manager-tabs">
+            <button class="manager-tab active" data-tab="overview">
+                Обзор
+            </button>
 
-<main class="login-page">
-    <section class="login-container">
-        <button class="button button--primary" id="logoutButton">
-            Выйти из системы
-        </button>
-    </section>
-</main>
+            <button class="manager-tab" data-tab="appeals">
+                Обращения
+            </button>
 
-<script>
-async function checkUser() {
-    try {
-        const response = await fetch('/api/auth/me', {
-            credentials: 'include'
-        });
+            <button class="manager-tab" data-tab="employees">
+                Сотрудники
+            </button>
 
-        if (!response.ok) {
-            window.location.href = '/';
-            return;
-        }
+            <button class="manager-tab" data-tab="users">
+                Пользователи
+            </button>
 
-        const data = await response.json();
+            <button class="manager-tab" data-tab="reports">
+                Отчёты
+            </button>
+        </nav>
 
-        if (data.user.role_code !== 'MANAGER') {
-            window.location.href = '/';
-            return;
-        }
+        <!-- Содержимое вкладок -->
+        <section class="manager-section active" id="overview">
+            <h2>Общая информация</h2>
+            <p>Сводная информация о поступивших и обработанных обращениях.</p>
+            <div id="statisticsContent">
+                Статистика будет загружена из базы данных.
+            </div>
+        </section>
 
-        await loadManagerProfile();
+        <section class="manager-section" id="appeals">
+            <h2>Обращения</h2>
+            <p>Просмотр поступивших обращений и контроль их обработки.</p>
+            <div id="appealsContent">
+                Здесь будет отображаться список обращений.
+            </div>
+        </section>
 
-    } catch (error) {
-        document.getElementById('managerInfo').textContent =
-            'Не удалось загрузить профиль';
-    }
-}
+        <section class="manager-section" id="employees">
+            <h2>Сотрудники</h2>
+            <p>Информация о сотрудниках и результатах их работы.</p>
+            <div id="employeesContent">
+                Здесь будет отображаться информация о сотрудниках.
+            </div>
+        </section>
 
-async function loadManagerProfile() {
-    const container = document.getElementById('managerInfo');
+        <section class="manager-section" id="users">
+            <h2>Пользователи системы</h2>
+            <p>Информация о родителях, обучающихся и учётных записях.</p>
+            <div id="usersContent">
+                Здесь будет отображаться список пользователей.
+            </div>
+        </section>
 
-    try {
-        const response = await fetch('/api/manager/profile', {
-            credentials: 'include'
-        });
+        <section class="manager-section" id="reports">
+            <h2>Отчёты</h2>
+            <p>Анализ продолжительности рассмотрения и распределения обращений.</p>
+            <div id="reportsContent">
+                Здесь будут формироваться отчёты.
+            </div>
+        </section>
 
-        const data = await response.json();
+        <div class="manager-footer">
+            <button class="button button--primary" id="logoutButton">
+                Выйти из системы
+            </button>
+        </div>
 
-        if (!response.ok) {
-            throw new Error(data.message || 'Ошибка загрузки профиля');
-        }
+    </main>
 
-        const manager = data.manager;
-
-        container.textContent =
-            manager.fullName + ' — ' + (manager.position || '');
-
-    } catch (error) {
-        container.textContent = error.message;
-    }
-}
-
-document.getElementById('logoutButton').addEventListener('click', async () => {
-    await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
-    });
-
-    window.location.href = '/';
-});
-
-checkUser();
-</script>
-
-<script src="../js/manager.js"></script>
+    <script src="../js/manager.js"></script>
 
 </body>
 </html>

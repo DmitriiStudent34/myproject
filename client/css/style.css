@@ -251,3 +251,94 @@ input {
         font-size: 13px;
     }
 }
+
+/* Основная область кабинета руководителя */
+.manager-content {
+    min-height: calc(100vh - 125px);
+    padding: 30px 5%;
+    background: var(--color-background);
+}
+
+/* Навигация по разделам */
+.manager-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.manager-tab {
+    padding: 12px 20px;
+    color: var(--color-navy);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.manager-tab:hover {
+    color: var(--color-primary);
+}
+
+.manager-tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+/* Содержимое вкладок */
+.manager-section {
+    display: none;
+    padding: 25px;
+    background: var(--color-white);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.manager-section.active {
+    display: block;
+}
+
+.manager-section h2 {
+    margin: 0 0 15px;
+    color: var(--color-navy);
+    font-size: 22px;
+}
+
+.manager-section p {
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Кнопка выхода */
+.manager-footer {
+    max-width: 220px;
+    margin-top: 25px;
+}
+
+/* Адаптация вкладок для мобильных устройств */
+@media (max-width: 600px) {
+    .manager-content {
+        padding: 20px 15px;
+    }
+
+    .manager-tabs {
+        gap: 3px;
+    }
+
+    .manager-tab {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .manager-section {
+        padding: 18px;
+    }
+
+    .manager-section h2 {
+        font-size: 19px;
+    }
+}
