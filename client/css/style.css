@@ -370,3 +370,91 @@ input {
     font-weight: 700;
 }
 
+/* Таблица обращений руководителя */
+.appeals-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.appeals-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.appeals-table th,
+.appeals-table td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.appeals-table th {
+    color: var(--color-navy);
+    background: var(--color-background);
+    font-weight: 700;
+}
+
+.appeals-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+.appeal-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: var(--color-background);
+    color: var(--color-navy);
+    font-size: 12px;
+}
+
+.appeal-details-button {
+    padding: 7px 12px;
+    border: 1px solid var(--color-navy);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-navy);
+    cursor: pointer;
+}
+
+.appeal-details-button:hover {
+    background: var(--color-navy);
+    color: white;
+}
+
+
+/* Карточка подробностей обращения */
+.appeal-details-card {
+    margin-top: 25px;
+    padding: 22px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-background);
+}
+
+.appeal-details-card h3 {
+    margin: 0 0 20px;
+    color: var(--color-navy);
+}
+
+.appeal-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    font-size: 14px;
+}
+
+.appeal-full-text {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+    line-height: 1.6;
+}
+
+.appeal-full-text p {
+    color: var(--color-text);
+    white-space: pre-wrap;
+}
+

@@ -8,6 +8,22 @@ const router = express.Router();
 // Доступ только руководителю
 router.use(checkRole('MANAGER'));
 
+// Формирование ФИО в формате Фамилия И.О.
+function formatName(lastName, firstName, middleName) {
+    const firstInitial = firstName
+        ? firstName.trim().charAt(0).toUpperCase() + '.'
+        : '';
+
+    const middleInitial = middleName
+        ? middleName.trim().charAt(0).toUpperCase() + '.'
+        : '';
+
+    return [
+        lastName,
+        firstInitial + middleInitial
+    ].filter(Boolean).join(' ');
+}
+
 // Получение профиля руководителя
 router.get('/profile', async (req, res) => {
     try {
@@ -117,7 +133,7 @@ router.get('/statistics', async (req, res) => {
     }
 });
 
-// Список обращений с ответственными сотрудниками
+// Список обращений
 router.get('/appeals', async (req, res) => {
     try {
         const result = await pool.query(
@@ -126,30 +142,57 @@ router.get('/appeals', async (req, res) => {
                 a.regnumber,
                 a.regdt,
                 a.apptxt,
-                p.lstnm || ' ' || p.frstnm || ' ' ||
-                    COALESCE(p.mddlnm, '') AS parent_name,
+
+                concat_ws(
+                    ' ',
+                    p.lstnm,
+                    CASE
+                        WHEN p.frstnm IS NOT NULL
+                        THEN LEFT(BTRIM(p.frstnm), 1) || '.'
+                    END,
+                    CASE
+                        WHEN p.mddlnm IS NOT NULL
+                        THEN LEFT(BTRIM(p.mddlnm), 1) || '.'
+                    END
+                ) AS parent_name,
+
                 c.title AS category,
                 t.title AS topic,
                 pr.title AS priority,
-                e.lstnm || ' ' || e.frstnm || ' ' ||
-                    COALESCE(e.mddlnm, '') AS employee_name,
+
+                concat_ws(
+                    ' ',
+                    e.lstnm,
+                    CASE
+                        WHEN e.frstnm IS NOT NULL
+                        THEN LEFT(BTRIM(e.frstnm), 1) || '.'
+                    END,
+                    CASE
+                        WHEN e.mddlnm IS NOT NULL
+                        THEN LEFT(BTRIM(e.mddlnm), 1) || '.'
+                    END
+                ) AS employee_name,
+
                 COALESCE(
                     (
                         SELECT sa.title
                         FROM historyapp h
-                        INNER JOIN statusesapp sa ON sa.id = h.statusid
+                        INNER JOIN statusesapp sa
+                            ON sa.id = h.statusid
                         WHERE h.appealid = a.id
                         ORDER BY h.changedat DESC, h.id DESC
                         LIMIT 1
                     ),
                     'Не указан'
                 ) AS status
+
              FROM appeals a
              INNER JOIN parents p ON p.id = a.parentid
              LEFT JOIN categories c ON c.id = a.categoryid
              LEFT JOIN topics t ON t.id = a.topicid
              LEFT JOIN priorities pr ON pr.id = a.priorityid
              LEFT JOIN employees e ON e.id = a.employeeid
+
              ORDER BY a.regdt DESC, a.id DESC`
         );
 
@@ -162,6 +205,111 @@ router.get('/appeals', async (req, res) => {
 
         res.status(500).json({
             message: 'Не удалось получить список обращений'
+        });
+    }
+});
+
+// Подробная информация об одном обращении
+router.get('/appeals/:id', async (req, res) => {
+    try {
+        const appealId = Number(req.params.id);
+
+        if (!Number.isInteger(appealId) || appealId <= 0) {
+            return res.status(400).json({
+                message: 'Некорректный номер обращения'
+            });
+        }
+
+        const result = await pool.query(
+            `SELECT
+                a.id,
+                a.regnumber,
+                a.regdt,
+                a.apptxt,
+
+                concat_ws(
+                    ' ',
+                    p.lstnm,
+                    CASE
+                        WHEN p.frstnm IS NOT NULL
+                        THEN LEFT(BTRIM(p.frstnm), 1) || '.'
+                    END,
+                    CASE
+                        WHEN p.mddlnm IS NOT NULL
+                        THEN LEFT(BTRIM(p.mddlnm), 1) || '.'
+                    END
+                ) AS parent_name,
+
+                c.title AS category,
+                t.title AS topic,
+                pr.title AS priority,
+
+                concat_ws(
+                    ' ',
+                    e.lstnm,
+                    CASE
+                        WHEN e.frstnm IS NOT NULL
+                        THEN LEFT(BTRIM(e.frstnm), 1) || '.'
+                    END,
+                    CASE
+                        WHEN e.mddlnm IS NOT NULL
+                        THEN LEFT(BTRIM(e.mddlnm), 1) || '.'
+                    END
+                ) AS employee_name,
+
+                COALESCE(
+                    (
+                        SELECT sa.title
+                        FROM historyapp h
+                        INNER JOIN statusesapp sa
+                            ON sa.id = h.statusid
+                        WHERE h.appealid = a.id
+                        ORDER BY h.changedat DESC, h.id DESC
+                        LIMIT 1
+                    ),
+                    'Не указан'
+                ) AS status
+
+             FROM appeals a
+             INNER JOIN parents p ON p.id = a.parentid
+             LEFT JOIN categories c ON c.id = a.categoryid
+             LEFT JOIN topics t ON t.id = a.topicid
+             LEFT JOIN priorities pr ON pr.id = a.priorityid
+             LEFT JOIN employees e ON e.id = a.employeeid
+
+             WHERE a.id = $1`,
+            [appealId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: 'Обращение не найдено'
+            });
+        }
+
+        // Получение истории изменения статусов
+        const historyResult = await pool.query(
+            `SELECT
+                sa.title AS status,
+                h.changedat
+             FROM historyapp h
+             INNER JOIN statusesapp sa
+                ON sa.id = h.statusid
+             WHERE h.appealid = $1
+             ORDER BY h.changedat ASC, h.id ASC`,
+            [appealId]
+        );
+
+        res.json({
+            appeal: result.rows[0],
+            history: historyResult.rows
+        });
+
+    } catch (error) {
+        console.error('Ошибка получения подробностей обращения:', error);
+
+        res.status(500).json({
+            message: 'Не удалось получить подробности обращения'
         });
     }
 });
@@ -189,8 +337,17 @@ router.get('/employees', async (req, res) => {
              ORDER BY appeal_count DESC, e.lstnm`
         );
 
+        const employees = result.rows.map(employee => ({
+            ...employee,
+            fullName: formatName(
+                employee.lstnm,
+                employee.frstnm,
+                employee.mddlnm
+            )
+        }));
+
         res.json({
-            employees: result.rows
+            employees
         });
 
     } catch (error) {
