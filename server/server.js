@@ -5,8 +5,12 @@ require('dotenv').config({
 
 const express = require('express');
 const session = require('express-session');
+const path = require('path');
+
 const pool = require('./config/db');
+
 const authRoutes = require('./routes/auth');
+const parentRoutes = require('./routes/parent');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,20 +31,13 @@ app.use(session({
 // Обработка JSON-запросов
 app.use(express.json());
 
-// Авторизация
+// Маршруты авторизации
 app.use('/api/auth', authRoutes);
 
-// Раздача клиентской части приложения
-app.use(express.static(
-    require('path').resolve(__dirname, '..', 'client')
-));
+// Маршруты родителя
+app.use('/api/parent', parentRoutes);
 
-// Проверка работы сервера
-app.get('/', (req, res) => {
-    res.send('Сервер веб-приложения работает');
-});
-
-// Проверка подключения к БД
+// Проверка подключения к базе данных
 app.get('/api/health', async (req, res) => {
     try {
         const result = await pool.query(
@@ -53,6 +50,7 @@ app.get('/api/health', async (req, res) => {
             database: result.rows[0].database,
             serverTime: result.rows[0].server_time
         });
+
     } catch (error) {
         console.error('Ошибка подключения к БД:', error);
 
@@ -62,6 +60,11 @@ app.get('/api/health', async (req, res) => {
         });
     }
 });
+
+// Раздача клиентской части приложения
+app.use(express.static(
+    path.resolve(__dirname, '..', 'client')
+));
 
 // Запуск сервера
 app.listen(PORT, () => {
