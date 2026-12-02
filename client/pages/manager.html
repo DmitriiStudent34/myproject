@@ -6,6 +6,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Личный кабинет руководителя</title>
     <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .report-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .report-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .report-field label {
+            font-weight: 600;
+        }
+
+        .report-field input {
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .report-button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #315b83;
+            color: white;
+        }
+
+        .report-button:hover {
+            background: #244665;
+        }
+
+        .report-block {
+            margin: 25px 0;
+        }
+
+        .report-block h3 {
+            margin-bottom: 12px;
+        }
+
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .report-summary-item {
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            background: #fff;
+        }
+
+        .report-summary-value {
+            display: block;
+            margin-top: 8px;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .report-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .report-table th,
+        .report-table td {
+            border: 1px solid #ddd;
+            padding: 9px;
+            text-align: left;
+        }
+
+        .report-table th {
+            background: #f0f3f6;
+        }
+
+        .report-period {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        .report-message {
+            margin: 15px 0;
+        }
+
+        @media print {
+            body.manager-page {
+                background: white;
+            }
+
+            .header,
+            .manager-profile,
+            .manager-tabs,
+            .manager-footer,
+            .report-controls,
+            .report-message {
+                display: none !important;
+            }
+
+            .manager-content {
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .manager-section {
+                display: none !important;
+            }
+
+            #reports.manager-section {
+                display: block !important;
+            }
+
+            #reports h2 {
+                margin-top: 0;
+            }
+
+            .report-table-wrapper {
+                overflow: visible;
+            }
+
+            .report-table {
+                font-size: 10pt;
+            }
+
+            .report-summary-item {
+                break-inside: avoid;
+            }
+
+            .report-block {
+                break-inside: avoid;
+            }
+        }
+    </style>
 </head>
 
 <body class="manager-page">
@@ -26,7 +180,6 @@
 
     <main class="manager-content">
 
-        <!-- Навигация по разделам -->
         <nav class="manager-tabs">
             <button class="manager-tab active" data-tab="overview">
                 Обзор
@@ -40,19 +193,15 @@
                 Сотрудники
             </button>
 
-            <button class="manager-tab" data-tab="users">
-                Пользователи
-            </button>
-
             <button class="manager-tab" data-tab="reports">
                 Отчёты
             </button>
         </nav>
 
-        <!-- Содержимое вкладок -->
         <section class="manager-section active" id="overview">
             <h2>Общая информация</h2>
             <p>Сводная информация о поступивших и обработанных обращениях.</p>
+
             <div id="statisticsContent">
                 Статистика будет загружена из базы данных.
             </div>
@@ -61,6 +210,7 @@
         <section class="manager-section" id="appeals">
             <h2>Обращения</h2>
             <p>Просмотр поступивших обращений и контроль их обработки.</p>
+
             <div id="appealsContent">
                 Здесь будет отображаться список обращений.
             </div>
@@ -69,24 +219,55 @@
         <section class="manager-section" id="employees">
             <h2>Сотрудники</h2>
             <p>Информация о сотрудниках и результатах их работы.</p>
+
             <div id="employeesContent">
                 Здесь будет отображаться информация о сотрудниках.
             </div>
         </section>
 
-        <section class="manager-section" id="users">
-            <h2>Пользователи системы</h2>
-            <p>Информация о родителях, обучающихся и учётных записях.</p>
-            <div id="usersContent">
-                Здесь будет отображаться список пользователей.
-            </div>
-        </section>
-
         <section class="manager-section" id="reports">
             <h2>Отчёты</h2>
-            <p>Анализ продолжительности рассмотрения и распределения обращений.</p>
+
+            <p>
+                Формирование отчётов о поступивших обращениях
+                и результатах работы сотрудников.
+            </p>
+
+            <div class="report-controls">
+
+                <div class="report-field">
+                    <label for="reportFrom">Начальная дата</label>
+                    <input type="date" id="reportFrom">
+                </div>
+
+                <div class="report-field">
+                    <label for="reportTo">Конечная дата</label>
+                    <input type="date" id="reportTo">
+                </div>
+
+                <div class="report-actions">
+                    <button
+                        type="button"
+                        class="report-button"
+                        id="generateReportsButton">
+                        Сформировать отчёт
+                    </button>
+
+                    <button
+                        type="button"
+                        class="report-button"
+                        id="printReportsButton">
+                        Печать
+                    </button>
+                </div>
+
+            </div>
+
             <div id="reportsContent">
-                Здесь будут формироваться отчёты.
+                <p>
+                    Выберите период и нажмите «Сформировать отчёт».
+                    Если даты не указаны, отчёт будет сформирован за всё время.
+                </p>
             </div>
         </section>
 

@@ -332,10 +332,8 @@ router.get('/employees', async (req, res) => {
                 e.lstnm,
                 e.frstnm,
                 e.mddlnm,
-
                 e.birthdt,
                 e.wrkphone,
-
                 p.title AS position,
 
                 CONCAT_WS(
@@ -379,6 +377,245 @@ router.get('/employees', async (req, res) => {
 
         res.status(500).json({
             message: 'Ошибка получения списка сотрудников'
+        });
+    }
+});
+
+
+// =====================================================
+// ОТЧЁТЫ РУКОВОДИТЕЛЯ
+// =====================================================
+
+router.get('/reports', async (req, res) => {
+    try {
+        const { from, to } = req.query;
+
+        // Проверка дат периода
+        const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+        if (
+            (from && !datePattern.test(from)) ||
+            (to && !datePattern.test(to))
+        ) {
+            return res.status(400).json({
+                message: 'Некорректный формат даты. Используйте ГГГГ-ММ-ДД.'
+            });
+        }
+
+        if (from && to && from > to) {
+            return res.status(400).json({
+                message: 'Начальная дата не может быть позже конечной.'
+            });
+        }
+
+        const params = [from || null, to || null];
+
+        // Общая статистика
+        const summaryResult = await pool.query(`
+            WITH filtered_appeals AS (
+                SELECT
+                    a.id,
+                    s.title AS status
+
+                FROM appeals a
+
+                LEFT JOIN LATERAL (
+                    SELECT h.statusid
+                    FROM historyapp h
+                    WHERE h.appealid = a.id
+                    ORDER BY h.changedat DESC, h.id DESC
+                    LIMIT 1
+                ) last_history ON TRUE
+
+                LEFT JOIN statusesapp s
+                    ON s.id = last_history.statusid
+
+                WHERE
+                    ($1::date IS NULL OR a.regdt >= $1::date)
+                    AND
+                    ($2::date IS NULL OR a.regdt < $2::date + INTERVAL '1 day')
+            )
+
+            SELECT
+                COUNT(*) AS total_appeals,
+
+                COUNT(*) FILTER (
+                    WHERE status IN ('Новое', 'Зарегистрировано')
+                ) AS new_appeals,
+
+                COUNT(*) FILTER (
+                    WHERE status IN ('В работе', 'Ожидает уточнения')
+                ) AS processing_appeals,
+
+                COUNT(*) FILTER (
+                    WHERE status IN ('Рассмотрено', 'Закрыто')
+                ) AS completed_appeals,
+
+                COUNT(*) FILTER (
+                    WHERE status IS NULL
+                ) AS without_status
+
+            FROM filtered_appeals
+        `, params);
+
+        // Данные о работе сотрудников
+        const employeesResult = await pool.query(`
+            WITH filtered_appeals AS (
+                SELECT
+                    a.id,
+                    a.employeeid,
+                    a.regdt,
+                    s.title AS status
+
+                FROM appeals a
+
+                LEFT JOIN LATERAL (
+                    SELECT h.statusid
+                    FROM historyapp h
+                    WHERE h.appealid = a.id
+                    ORDER BY h.changedat DESC, h.id DESC
+                    LIMIT 1
+                ) last_history ON TRUE
+
+                LEFT JOIN statusesapp s
+                    ON s.id = last_history.statusid
+
+                WHERE
+                    ($1::date IS NULL OR a.regdt >= $1::date)
+                    AND
+                    ($2::date IS NULL OR a.regdt < $2::date + INTERVAL '1 day')
+            )
+
+            SELECT
+                e.id,
+                CONCAT_WS(
+                    ' ',
+                    e.lstnm,
+                    LEFT(BTRIM(e.frstnm), 1) || '.',
+                    LEFT(BTRIM(e.mddlnm), 1) || '.'
+                ) AS full_name,
+
+                p.title AS position,
+
+                COUNT(DISTINCT fa.id) AS appeal_count,
+
+                COUNT(DISTINCT fa.id) FILTER (
+                    WHERE fa.status IN ('Рассмотрено', 'Закрыто')
+                ) AS completed_count,
+
+                COUNT(DISTINCT m.id) AS message_count
+
+            FROM employees e
+
+            LEFT JOIN positions p
+                ON p.id = e.positionid
+
+            LEFT JOIN login l
+                ON l.id = e.accountid
+
+            LEFT JOIN filtered_appeals fa
+                ON fa.employeeid = e.id
+
+            LEFT JOIN messagesapp m
+                ON m.employeeid = e.id
+                AND ($1::date IS NULL OR m.sentat >= $1::date)
+                AND ($2::date IS NULL OR m.sentat < $2::date + INTERVAL '1 day')
+
+            WHERE l.roleid NOT IN (3, 4)
+
+            GROUP BY
+                e.id,
+                e.lstnm,
+                e.frstnm,
+                e.mddlnm,
+                p.title
+
+            ORDER BY e.lstnm, e.frstnm
+        `, params);
+
+        // Среднее время обработки завершённых обращений
+        const durationResult = await pool.query(`
+            WITH filtered_appeals AS (
+                SELECT
+                    a.id,
+                    a.regdt,
+                    a.employeeid,
+                    c.title AS category,
+
+                    (
+                        SELECT MIN(h.changedat)
+                        FROM historyapp h
+                        JOIN statusesapp st
+                            ON st.id = h.statusid
+                        WHERE
+                            h.appealid = a.id
+                            AND st.title IN ('Рассмотрено', 'Закрыто')
+                    ) AS completed_at
+
+                FROM appeals a
+
+                LEFT JOIN categories c
+                    ON c.id = a.categoryid
+
+                WHERE
+                    ($1::date IS NULL OR a.regdt >= $1::date)
+                    AND
+                    ($2::date IS NULL OR a.regdt < $2::date + INTERVAL '1 day')
+            )
+
+            SELECT
+                COUNT(*) FILTER (
+                    WHERE completed_at IS NOT NULL
+                ) AS completed_count,
+
+                ROUND(
+                    AVG(
+                        EXTRACT(EPOCH FROM (completed_at - regdt)) / 3600
+                    ) FILTER (
+                        WHERE completed_at IS NOT NULL
+                    )::numeric,
+                    1
+                ) AS average_hours
+
+            FROM filtered_appeals
+        `, params);
+
+        // Распределение обращений по категориям
+        const categoriesResult = await pool.query(`
+            SELECT
+                c.id,
+                c.title AS category,
+                COUNT(a.id) AS appeal_count
+
+            FROM categories c
+
+            LEFT JOIN appeals a
+                ON a.categoryid = c.id
+                AND ($1::date IS NULL OR a.regdt >= $1::date)
+                AND ($2::date IS NULL OR a.regdt < $2::date + INTERVAL '1 day')
+
+            GROUP BY c.id, c.title
+            ORDER BY appeal_count DESC, c.title
+        `, params);
+
+        res.json({
+            reports: {
+                period: {
+                    from: from || null,
+                    to: to || null
+                },
+                summary: summaryResult.rows[0],
+                employees: employeesResult.rows,
+                duration: durationResult.rows[0],
+                categories: categoriesResult.rows
+            }
+        });
+
+    } catch (error) {
+        console.error('Ошибка формирования отчётов:', error);
+
+        res.status(500).json({
+            message: 'Ошибка формирования отчётов'
         });
     }
 });

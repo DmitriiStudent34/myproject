@@ -4,8 +4,13 @@ const logoutButton = document.getElementById('logoutButton');
 
 let appealsLoaded = false;
 let employeesLoaded = false;
+let reportsLoaded = false;
 
-// Экранирование HTML
+
+// =====================================================
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// =====================================================
+
 function escapeHtml(value) {
     if (value === null || value === undefined) {
         return '';
@@ -19,6 +24,7 @@ function escapeHtml(value) {
         .replaceAll("'", '&#039;');
 }
 
+
 // Форматирование даты
 function formatDate(value) {
     if (!value) return 'Не указана';
@@ -28,7 +34,46 @@ function formatDate(value) {
     });
 }
 
-// Проверка пользователя
+
+// Форматирование числа
+function formatNumber(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return '0';
+    }
+
+    return number.toLocaleString('ru-RU');
+}
+
+
+// Форматирование времени обработки
+function formatDuration(hours) {
+    if (hours === null || hours === undefined) {
+        return 'Нет данных';
+    }
+
+    const value = Number(hours);
+
+    if (!Number.isFinite(value)) {
+        return 'Нет данных';
+    }
+
+    if (value < 24) {
+        return `${value.toLocaleString('ru-RU')} ч.`;
+    }
+
+    const days = Math.floor(value / 24);
+    const remainingHours = Math.round(value % 24);
+
+    return `${days} дн. ${remainingHours} ч.`;
+}
+
+
+// =====================================================
+// ПРОВЕРКА ПОЛЬЗОВАТЕЛЯ
+// =====================================================
+
 async function checkUser() {
     try {
         const response = await fetch('/api/auth/me', {
@@ -55,7 +100,11 @@ async function checkUser() {
     }
 }
 
-// Загрузка профиля руководителя
+
+// =====================================================
+// ПРОФИЛЬ РУКОВОДИТЕЛЯ
+// =====================================================
+
 async function loadManagerProfile() {
     try {
         const response = await fetch('/api/manager/profile', {
@@ -74,10 +123,15 @@ async function loadManagerProfile() {
 
     } catch (error) {
         console.error('Ошибка загрузки профиля:', error);
+        managerInfo.textContent = 'Личный кабинет руководителя';
     }
 }
 
-// Загрузка статистики
+
+// =====================================================
+// ОБЩАЯ СТАТИСТИКА
+// =====================================================
+
 async function loadStatistics() {
     const container = document.getElementById('statisticsContent');
 
@@ -102,27 +156,37 @@ async function loadStatistics() {
 
                 <div class="stat-card">
                     <div class="stat-card-title">Всего обращений</div>
-                    <div class="stat-card-value">${statistics.total_appeals}</div>
+                    <div class="stat-card-value">
+                        ${formatNumber(statistics.total_appeals)}
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card-title">Новые</div>
-                    <div class="stat-card-value">${statistics.new_appeals}</div>
+                    <div class="stat-card-value">
+                        ${formatNumber(statistics.new_appeals)}
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card-title">В обработке</div>
-                    <div class="stat-card-value">${statistics.processing_appeals}</div>
+                    <div class="stat-card-value">
+                        ${formatNumber(statistics.processing_appeals)}
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card-title">Обработанные</div>
-                    <div class="stat-card-value">${statistics.completed_appeals}</div>
+                    <div class="stat-card-value">
+                        ${formatNumber(statistics.completed_appeals)}
+                    </div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-card-title">Без статуса</div>
-                    <div class="stat-card-value">${statistics.without_status}</div>
+                    <div class="stat-card-value">
+                        ${formatNumber(statistics.without_status)}
+                    </div>
                 </div>
 
             </div>
@@ -134,7 +198,11 @@ async function loadStatistics() {
     }
 }
 
-// Загрузка списка обращений
+
+// =====================================================
+// СПИСОК ОБРАЩЕНИЙ
+// =====================================================
+
 async function loadAppeals() {
     const container = document.getElementById('appealsContent');
 
@@ -208,7 +276,11 @@ async function loadAppeals() {
     }
 }
 
-// Загрузка сотрудников
+
+// =====================================================
+// СПИСОК СОТРУДНИКОВ
+// =====================================================
+
 async function loadEmployees() {
     const container = document.getElementById('employeesContent');
 
@@ -253,8 +325,8 @@ async function loadEmployees() {
                     <td>${formatDate(employee.birthdt)}</td>
                     <td>${escapeHtml(employee.wrkphone || 'Не указан')}</td>
                     <td>${escapeHtml(employee.position || 'Не указана')}</td>
-                    <td>${escapeHtml(employee.appeal_count ?? 0)}</td>
-                    <td>${escapeHtml(employee.message_count ?? 0)}</td>
+                    <td>${formatNumber(employee.appeal_count)}</td>
+                    <td>${formatNumber(employee.message_count)}</td>
                 </tr>
             `;
         });
@@ -274,7 +346,244 @@ async function loadEmployees() {
     }
 }
 
-// Переключение вкладок
+
+// =====================================================
+// ФОРМИРОВАНИЕ ОТЧЁТОВ
+// =====================================================
+
+async function loadReports() {
+    const container = document.getElementById('reportsContent');
+
+    const from = document.getElementById('reportFrom').value;
+    const to = document.getElementById('reportTo').value;
+
+    if (from && to && from > to) {
+        container.innerHTML = `
+            <p class="report-message">
+                Начальная дата не может быть позже конечной.
+            </p>
+        `;
+        return;
+    }
+
+    container.textContent = 'Формирование отчёта...';
+
+    try {
+        const params = new URLSearchParams();
+
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+
+        const url = '/api/manager/reports' +
+            (params.toString() ? `?${params.toString()}` : '');
+
+        const response = await fetch(url, {
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            throw new Error('Не удалось получить данные отчёта');
+        }
+
+        const data = await response.json();
+        const reports = data.reports;
+
+        if (!reports) {
+            throw new Error('Сервер не вернул данные отчёта');
+        }
+
+        renderReports(reports);
+        reportsLoaded = true;
+
+    } catch (error) {
+        console.error('Ошибка формирования отчётов:', error);
+
+        container.innerHTML = `
+            <p class="report-message">
+                Не удалось сформировать отчёт. Проверьте подключение
+                к серверу и наличие маршрута /api/manager/reports.
+            </p>
+        `;
+    }
+}
+
+
+// =====================================================
+// ОТОБРАЖЕНИЕ ОТЧЁТОВ
+// =====================================================
+
+function renderReports(reports) {
+    const container = document.getElementById('reportsContent');
+
+    const summary = reports.summary || {};
+    const employees = reports.employees || [];
+    const duration = reports.duration || {};
+    const categories = reports.categories || [];
+
+    let periodText = 'за всё время';
+
+    if (reports.period && (reports.period.from || reports.period.to)) {
+        const from = reports.period.from
+            ? formatDate(reports.period.from)
+            : 'за всё время';
+
+        const to = reports.period.to
+            ? formatDate(reports.period.to)
+            : 'по настоящее время';
+
+        periodText = `с ${from} по ${to}`;
+    }
+
+    let employeesHtml = '';
+
+    if (employees.length) {
+        employeesHtml = `
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Должность</th>
+                            <th>Назначено обращений</th>
+                            <th>Завершено обращений</th>
+                            <th>Количество ответов</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${employees.map(employee => `
+                            <tr>
+                                <td>${escapeHtml(employee.full_name)}</td>
+                                <td>${escapeHtml(employee.position || 'Не указана')}</td>
+                                <td>${formatNumber(employee.appeal_count)}</td>
+                                <td>${formatNumber(employee.completed_count)}</td>
+                                <td>${formatNumber(employee.message_count)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } else {
+        employeesHtml = '<p>Нет данных о работе сотрудников.</p>';
+    }
+
+    let categoriesHtml = '';
+
+    if (categories.length) {
+        categoriesHtml = `
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Категория обращения</th>
+                            <th>Количество обращений</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${categories.map(category => `
+                            <tr>
+                                <td>${escapeHtml(category.category)}</td>
+                                <td>${formatNumber(category.appeal_count)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } else {
+        categoriesHtml = '<p>Нет данных по категориям.</p>';
+    }
+
+    container.innerHTML = `
+        <div id="printableReports">
+
+            <h2>Отчёт о работе с обращениями</h2>
+
+            <p class="report-period">
+                Период формирования: ${escapeHtml(periodText)}
+            </p>
+
+            <div class="report-block">
+                <h3>Общая статистика обращений</h3>
+
+                <div class="report-summary">
+
+                    <div class="report-summary-item">
+                        Всего обращений
+                        <span class="report-summary-value">
+                            ${formatNumber(summary.total_appeals)}
+                        </span>
+                    </div>
+
+                    <div class="report-summary-item">
+                        Новые обращения
+                        <span class="report-summary-value">
+                            ${formatNumber(summary.new_appeals)}
+                        </span>
+                    </div>
+
+                    <div class="report-summary-item">
+                        В обработке
+                        <span class="report-summary-value">
+                            ${formatNumber(summary.processing_appeals)}
+                        </span>
+                    </div>
+
+                    <div class="report-summary-item">
+                        Завершённые
+                        <span class="report-summary-value">
+                            ${formatNumber(summary.completed_appeals)}
+                        </span>
+                    </div>
+
+                    <div class="report-summary-item">
+                        Без статуса
+                        <span class="report-summary-value">
+                            ${formatNumber(summary.without_status)}
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="report-block">
+                <h3>Результаты работы сотрудников</h3>
+                ${employeesHtml}
+            </div>
+
+            <div class="report-block">
+                <h3>Продолжительность обработки обращений</h3>
+
+                <p>
+                    Количество завершённых обращений:
+                    <strong>${formatNumber(duration.completed_count)}</strong>
+                </p>
+
+                <p>
+                    Среднее время обработки:
+                    <strong>${formatDuration(duration.average_hours)}</strong>
+                </p>
+            </div>
+
+            <div class="report-block">
+                <h3>Распределение обращений по категориям</h3>
+                ${categoriesHtml}
+            </div>
+
+            <p class="report-period">
+                Отчёт сформирован в информационной системе
+                учёта обращений родителей.
+            </p>
+
+        </div>
+    `;
+}
+
+
+// =====================================================
+// ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+// =====================================================
+
 document.querySelectorAll('.manager-tab').forEach(tab => {
     tab.addEventListener('click', async () => {
 
@@ -301,7 +610,39 @@ document.querySelectorAll('.manager-tab').forEach(tab => {
     });
 });
 
-// Открытие страницы с обращением
+
+// =====================================================
+// КНОПКА ФОРМИРОВАНИЯ ОТЧЁТА
+// =====================================================
+
+document.getElementById('generateReportsButton')
+    .addEventListener('click', async () => {
+        await loadReports();
+    });
+
+
+// =====================================================
+// ПЕЧАТЬ ОТЧЁТА
+// =====================================================
+
+document.getElementById('printReportsButton')
+    .addEventListener('click', () => {
+
+        const printableReports = document.getElementById('printableReports');
+
+        if (!printableReports) {
+            alert('Сначала сформируйте отчёт.');
+            return;
+        }
+
+        window.print();
+    });
+
+
+// =====================================================
+// ОТКРЫТИЕ ПОДРОБНОСТЕЙ ОБРАЩЕНИЯ
+// =====================================================
+
 document.getElementById('appealsContent')
     .addEventListener('click', event => {
 
@@ -315,7 +656,11 @@ document.getElementById('appealsContent')
             `/pages/appeal-details.html?id=${encodeURIComponent(appealId)}`;
     });
 
-// Выход из системы
+
+// =====================================================
+// ВЫХОД ИЗ СИСТЕМЫ
+// =====================================================
+
 logoutButton.addEventListener('click', async () => {
     try {
         await fetch('/api/auth/logout', {
@@ -330,5 +675,9 @@ logoutButton.addEventListener('click', async () => {
     }
 });
 
-// Запуск приложения
+
+// =====================================================
+// ЗАПУСК ПРИЛОЖЕНИЯ
+// =====================================================
+
 checkUser();
