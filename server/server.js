@@ -11,6 +11,7 @@ const pool = require('./config/db');
 
 const authRoutes = require('./routes/auth');
 const parentRoutes = require('./routes/parent');
+const employeeRoutes = require('./routes/employee');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,6 +37,9 @@ app.use('/api/auth', authRoutes);
 
 // Маршруты родителя
 app.use('/api/parent', parentRoutes);
+
+// Маршруты сотрудника
+app.use('/api/employee', employeeRoutes);
 
 // Проверка подключения к базе данных
 app.get('/api/health', async (req, res) => {
