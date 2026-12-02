@@ -7,23 +7,24 @@
     <title>Личный кабинет руководителя</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
+<body class="manager-page">
 
 <header class="header">
     <div class="header_logo">
         <img src="../images/logo.jpg" alt="Логотип университета">
     </div>
-    <div class="header_label">ЛИЧНЫЙ КАБИНЕТ</div>
+
+    <div class="header_label">
+        ЛИЧНЫЙ КАБИНЕТ
+    </div>
 </header>
+
+<div class="manager-profile" id="managerInfo">
+    Загрузка профиля...
+</div>
 
 <main class="login-page">
     <section class="login-container">
-        <h1>Личный кабинет руководителя</h1>
-
-        <div id="userInfo">
-            Загрузка данных...
-        </div>
-
         <button class="button button--primary" id="logoutButton">
             Выйти из системы
         </button>
@@ -52,13 +53,13 @@ async function checkUser() {
         await loadManagerProfile();
 
     } catch (error) {
-        document.getElementById('userInfo').textContent =
-            'Не удалось проверить авторизацию';
+        document.getElementById('managerInfo').textContent =
+            'Не удалось загрузить профиль';
     }
 }
 
 async function loadManagerProfile() {
-    const container = document.getElementById('userInfo');
+    const container = document.getElementById('managerInfo');
 
     try {
         const response = await fetch('/api/manager/profile', {
@@ -73,16 +74,8 @@ async function loadManagerProfile() {
 
         const manager = data.manager;
 
-        container.innerHTML = `
-            <div class="profile-info">
-                <p><strong>ФИО:</strong> ${manager.fullName || 'Не указано'}</p>
-                <p><strong>Дата рождения:</strong> ${manager.birthDate
-                    ? new Date(manager.birthDate).toLocaleDateString('ru-RU')
-                    : 'Не указана'}</p>
-                <p><strong>Телефон:</strong> ${manager.phone || 'Не указан'}</p>
-                <p><strong>Должность:</strong> ${manager.position || 'Не указана'}</p>
-            </div>
-        `;
+        container.textContent =
+            manager.fullName + ' — ' + (manager.position || '');
 
     } catch (error) {
         container.textContent = error.message;
@@ -100,6 +93,8 @@ document.getElementById('logoutButton').addEventListener('click', async () => {
 
 checkUser();
 </script>
+
+<script src="../js/manager.js"></script>
 
 </body>
 </html>

@@ -1,3 +1,4 @@
+
 /* Основные цвета */
 :root {
     --color-primary: #b8173d;
@@ -197,6 +198,26 @@ input {
     text-align: center;
 }
 
+/* Личный кабинет руководителя */
+.manager-page .manager-profile {
+    padding: 18px 5%;
+    color: var(--color-white);
+    background: var(--color-navy);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.manager-page .login-page {
+    min-height: calc(100vh - 125px);
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 30px 5%;
+}
+
+.manager-page .login-container {
+    max-width: 220px;
+}
+
 /* Адаптация для небольших экранов */
 @media (max-width: 600px) {
     .header {
@@ -223,5 +244,10 @@ input {
 
     .login-form {
         padding: 22px;
+    }
+
+    .manager-page .manager-profile {
+        padding: 14px 18px;
+        font-size: 13px;
     }
 }
