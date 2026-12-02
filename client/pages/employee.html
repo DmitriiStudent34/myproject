@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет сотрудника</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="employee-page">
+
+<header class="employee-header">
+    <div>
+        <h1>Личный кабинет сотрудника</h1>
+        <div class="employee-header-subtitle">
+            Система обработки обращений родителей
+        </div>
+    </div>
+
+    <div class="employee-header-user">
+        <div class="employee-header-user-name" id="headerEmployeeName">
+            Сотрудник
+        </div>
+        <button class="employee-logout" id="logoutButton">
+            Выйти
+        </button>
+    </div>
+</header>
+
+<div class="employee-layout">
+
+    <nav class="employee-tabs">
+        <button class="employee-tab active" data-section="overview">
+            Обзор
+        </button>
+
+        <button class="employee-tab" data-section="appeals">
+            Мои обращения
+        </button>
+
+        <button class="employee-tab" data-section="profile">
+            Профиль
+        </button>
+    </nav>
+
+    <main class="employee-content">
+
+        <!-- ОБЗОР -->
+        <section class="employee-section active" id="section-overview">
+            <h2 class="employee-section-title">Обзор работы</h2>
+
+            <div class="employee-statistics">
+                <div class="employee-stat-card">
+                    <div class="employee-stat-title">Всего обращений</div>
+                    <div class="employee-stat-value" id="statTotal">0</div>
+                </div>
+
+                <div class="employee-stat-card">
+                    <div class="employee-stat-title">Новые и зарегистрированные</div>
+                    <div class="employee-stat-value" id="statNew">0</div>
+                </div>
+
+                <div class="employee-stat-card">
+                    <div class="employee-stat-title">В работе</div>
+                    <div class="employee-stat-value" id="statProgress">0</div>
+                </div>
+
+                <div class="employee-stat-card">
+                    <div class="employee-stat-title">Ожидают уточнения</div>
+                    <div class="employee-stat-value" id="statWaiting">0</div>
+                </div>
+
+                <div class="employee-stat-card">
+                    <div class="employee-stat-title">Рассмотрено и закрыто</div>
+                    <div class="employee-stat-value" id="statCompleted">0</div>
+                </div>
+            </div>
+
+            <div class="employee-panel">
+                <h3>Последние назначенные обращения</h3>
+
+                <div class="employee-table-wrapper">
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Дата</th>
+                                <th>Категория</th>
+                                <th>Тема</th>
+                                <th>Статус</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentAppealsBody">
+                            <tr>
+                                <td colspan="6" class="employee-empty">
+                                    Загрузка...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- МОИ ОБРАЩЕНИЯ -->
+        <section class="employee-section" id="section-appeals">
+            <h2 class="employee-section-title">Мои обращения</h2>
+
+            <div class="employee-panel">
+                <div class="employee-toolbar">
+                    <input
+                        type="text"
+                        id="searchAppeal"
+                        placeholder="Поиск по номеру, родителю, теме или тексту"
+                    >
+
+                    <select id="filterStatus">
+                        <option value="all">Все статусы</option>
+                        <option value="Новое">Новое</option>
+                        <option value="Зарегистрировано">Зарегистрировано</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Ожидает уточнения">Ожидает уточнения</option>
+                        <option value="Рассмотрено">Рассмотрено</option>
+                        <option value="Закрыто">Закрыто</option>
+                        <option value="Не указан">Не указан</option>
+                    </select>
+
+                    <select id="filterCategory">
+                        <option value="all">Все категории</option>
+                    </select>
+
+                    <button class="employee-button employee-button--primary"
+                            id="filterButton">
+                        Найти
+                    </button>
+
+                    <button class="employee-button employee-button--secondary"
+                            id="resetFilterButton">
+                        Сбросить
+                    </button>
+                </div>
+
+                <div class="employee-table-wrapper">
+                    <table class="employee-table">
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Дата регистрации</th>
+                                <th>Родитель</th>
+                                <th>Категория</th>
+                                <th>Тема</th>
+                                <th>Приоритет</th>
+                                <th>Статус</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="appealsBody">
+                            <tr>
+                                <td colspan="8" class="employee-empty">
+                                    Загрузка обращений...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПОДРОБНОСТИ ОБРАЩЕНИЯ -->
+        <section class="employee-section" id="section-appeal-details">
+
+            <button class="employee-button employee-button--secondary"
+                    id="backToAppeals">
+                ← К списку обращений
+            </button>
+
+            <h2 class="employee-section-title" id="detailTitle">
+                Обращение
+            </h2>
+
+            <div class="employee-panel">
+                <h3>Информация об обращении</h3>
+                <div class="employee-detail-grid" id="appealInfo"></div>
+            </div>
+
+            <div class="employee-panel">
+                <h3>Текст обращения</h3>
+                <div class="employee-detail-text" id="appealText"></div>
+            </div>
+
+            <div class="employee-panel">
+                <h3>Изменение статуса</h3>
+
+                <div class="employee-status-controls">
+                    <select class="employee-control" id="statusSelect">
+                        <option value="">Выберите статус</option>
+                        <option value="1">Новое</option>
+                        <option value="2">Зарегистрировано</option>
+                        <option value="3">В работе</option>
+                        <option value="4">Ожидает уточнения</option>
+                        <option value="5">Рассмотрено</option>
+                        <option value="6">Закрыто</option>
+                    </select>
+
+                    <button class="employee-button employee-button--primary"
+                            id="changeStatusButton">
+                        Сохранить статус
+                    </button>
+                </div>
+
+                <div id="statusMessage"></div>
+            </div>
+
+            <div class="employee-panel">
+                <h3>История изменения статусов</h3>
+                <div id="appealHistory">
+                    Загрузка истории...
+                </div>
+            </div>
+
+            <div class="employee-panel">
+                <h3>История ответов сотрудника</h3>
+
+                <div class="employee-notice">
+                    Здесь отображаются ответы сотрудников, сохранённые в системе.
+                </div>
+
+                <div id="messagesList" style="margin-top: 18px;">
+                    Загрузка ответов...
+                </div>
+
+                <form id="messageForm" class="employee-message-form">
+                    <h3>Новый ответ родителю</h3>
+
+                    <textarea
+                        id="messageText"
+                        maxlength="5000"
+                        placeholder="Введите текст ответа..."
+                        required
+                    ></textarea>
+
+                    <div class="employee-message-meta">
+                        Максимальная длина — 5000 символов.
+                    </div>
+
+                    <button class="employee-button employee-button--primary"
+                            type="submit">
+                        Отправить ответ
+                    </button>
+
+                    <div id="messageResult"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ПРОФИЛЬ -->
+        <section class="employee-section" id="section-profile">
+            <h2 class="employee-section-title">Профиль сотрудника</h2>
+
+            <div class="employee-panel">
+                <div class="employee-profile-grid" id="profileInfo">
+                    <div class="employee-empty">Загрузка профиля...</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="/js/employee.js"></script>
+
+</body>
+</html>
