@@ -1478,3 +1478,760 @@ input {
         padding: 17px;
     }
 }
+
+/* =========================================
+   КАБИНЕТ РОДИТЕЛЯ
+   Единый стиль с кабинетами сотрудника
+   и администратора
+========================================= */
+
+.parent-page {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--color-text);
+    background: var(--color-background);
+}
+
+/* Шапка */
+
+.parent-header {
+    min-height: 82px;
+    padding: 14px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.parent-header-info h1 {
+    margin: 0;
+    color: var(--color-navy);
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+.parent-header-subtitle {
+    margin-top: 5px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.parent-header-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.parent-header-user-name {
+    color: var(--color-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.parent-logout {
+    padding: 9px 15px;
+    color: var(--color-navy);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.parent-logout:hover {
+    color: white;
+    background: var(--color-navy);
+}
+
+/* Навигация */
+
+.parent-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 5%;
+    background: var(--color-white);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.parent-tab {
+    padding: 12px 20px;
+    color: var(--color-navy);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.parent-tab:hover {
+    color: var(--color-primary);
+}
+
+.parent-tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+/* Основная область */
+
+.parent-content {
+    width: 100%;
+    min-height: calc(100vh - 150px);
+    padding: 30px 5%;
+}
+
+.parent-section {
+    display: none;
+    padding: 25px;
+    background: var(--color-white);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.parent-section.active {
+    display: block;
+}
+
+.parent-section-title {
+    margin: 0 0 22px;
+    color: var(--color-navy);
+    font-size: 22px;
+}
+
+.parent-welcome {
+    margin-bottom: 22px;
+    color: var(--color-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* Статистика */
+
+.parent-statistics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.parent-stat-card {
+    padding: 22px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.parent-stat-title {
+    margin-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.parent-stat-value {
+    color: var(--color-navy);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+/* Информационные панели */
+
+.parent-panel {
+    margin-bottom: 22px;
+    padding: 22px;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.parent-panel h3 {
+    margin: 0 0 15px;
+    color: var(--color-navy);
+    font-size: 17px;
+}
+
+.parent-panel p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.parent-notice {
+    margin-bottom: 22px;
+    padding: 13px 15px;
+    color: var(--color-muted);
+    background: var(--color-background);
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Информация о детях */
+
+.parent-children-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.parent-child-card {
+    padding: 22px;
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.parent-child-card-title {
+    margin-bottom: 18px;
+    color: var(--color-navy);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.parent-child-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.parent-child-info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 13px;
+}
+
+.parent-child-info-row span {
+    color: var(--color-muted);
+}
+
+.parent-child-info-row strong {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.parent-children-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.parent-child-preview-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    background: var(--color-background);
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.parent-child-preview-item strong {
+    color: var(--color-navy);
+}
+
+.parent-child-preview-item span {
+    color: var(--color-muted);
+}
+
+/* Панель поиска и фильтрации */
+
+.parent-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.parent-toolbar input,
+.parent-toolbar select {
+    min-height: 40px;
+    padding: 9px 12px;
+    color: var(--color-text);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+}
+
+.parent-toolbar input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.parent-toolbar select {
+    min-width: 190px;
+}
+
+/* Кнопки */
+
+.parent-button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.parent-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.parent-button--primary {
+    color: white;
+    background: var(--color-primary);
+}
+
+.parent-button--primary:hover {
+    background: var(--color-primary-dark);
+}
+
+.parent-button--secondary {
+    color: var(--color-navy);
+    background: white;
+    border-color: var(--color-border);
+}
+
+.parent-button--secondary:hover {
+    background: var(--color-background);
+}
+
+/* Таблица обращений */
+
+.parent-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.parent-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.parent-table th,
+.parent-table td {
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.parent-table th {
+    color: var(--color-navy);
+    background: var(--color-background);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.parent-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+.parent-table-action {
+    padding: 7px 10px;
+    color: var(--color-primary);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.parent-table-action:hover {
+    text-decoration: underline;
+}
+
+/* Статусы обращений */
+
+.parent-status {
+    display: inline-block;
+    padding: 5px 9px;
+    color: var(--color-navy);
+    background: var(--color-background);
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.parent-status-new {
+    color: #a51d40;
+    background: #fbe5eb;
+}
+
+.parent-status-work {
+    color: #2456a0;
+    background: #e5efff;
+}
+
+.parent-status-wait {
+    color: #91620b;
+    background: #fff2d9;
+}
+
+.parent-status-done {
+    color: #267343;
+    background: #e1f4e8;
+}
+
+/* Форма создания обращения */
+
+.parent-form {
+    max-width: 850px;
+}
+
+.parent-form-group {
+    margin-bottom: 20px;
+}
+
+.parent-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.parent-form-group input,
+.parent-form-group select,
+.parent-form-group textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: var(--color-text);
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    font: inherit;
+    font-size: 14px;
+}
+
+.parent-form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.parent-form-group input:focus,
+.parent-form-group select:focus,
+.parent-form-group textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(184, 23, 61, 0.10);
+}
+
+.parent-form-hint {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.parent-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Подробности обращения */
+
+.parent-dialog {
+    width: min(850px, calc(100% - 30px));
+    max-width: 850px;
+    max-height: 85vh;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-white);
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.parent-dialog::backdrop {
+    background: rgba(15, 30, 45, 0.55);
+}
+
+.parent-dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 22px;
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.parent-dialog-header h2 {
+    margin: 0;
+    color: var(--color-navy);
+    font-size: 20px;
+}
+
+.parent-dialog-close {
+    width: 34px;
+    height: 34px;
+    color: var(--color-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    font-size: 28px;
+}
+
+.parent-dialog-content {
+    max-height: calc(85vh - 135px);
+    overflow-y: auto;
+    padding: 22px;
+}
+
+.parent-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 15px 22px;
+    border-top: 1px solid var(--color-border);
+}
+
+.parent-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.parent-detail-item {
+    padding: 13px;
+    background: var(--color-background);
+    border-radius: 5px;
+}
+
+.parent-detail-label {
+    margin-bottom: 7px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.parent-detail-value {
+    color: var(--color-text);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.parent-detail-block {
+    margin-top: 25px;
+}
+
+.parent-detail-block h3 {
+    margin: 0 0 13px;
+    color: var(--color-navy);
+    font-size: 16px;
+}
+
+.parent-detail-text {
+    padding: 15px;
+    background: var(--color-background);
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Ответы сотрудников */
+
+.parent-message {
+    margin-bottom: 13px;
+    padding: 14px;
+    background: var(--color-background);
+    border-left: 3px solid var(--color-primary);
+    border-radius: 5px;
+}
+
+.parent-message-meta {
+    margin-bottom: 9px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.parent-message-text {
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* История */
+
+.parent-history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.parent-history-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--color-background);
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.parent-history-status {
+    color: var(--color-navy);
+    font-weight: 700;
+}
+
+.parent-history-date {
+    color: var(--color-muted);
+}
+
+/* Сообщения и подвал */
+
+.parent-empty {
+    padding: 25px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.parent-error {
+    margin: 12px 0;
+    color: #b42318;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.parent-success {
+    margin: 12px 0;
+    color: #18794e;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.parent-footer {
+    padding: 18px 20px;
+    color: var(--color-muted);
+    background: var(--color-white);
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Печать */
+
+@media print {
+    .parent-header,
+    .parent-tabs,
+    .parent-toolbar,
+    .parent-button,
+    .parent-table-action,
+    .parent-footer {
+        display: none !important;
+    }
+
+    .parent-content {
+        padding: 0;
+    }
+
+    .parent-section {
+        display: none !important;
+        box-shadow: none;
+    }
+
+    .parent-section.active {
+        display: block !important;
+    }
+}
+
+/* Мобильные устройства */
+
+@media (max-width: 600px) {
+    .parent-header {
+        padding: 12px 18px;
+    }
+
+    .parent-header-info h1 {
+        font-size: 17px;
+    }
+
+    .parent-header-user-name {
+        display: none;
+    }
+
+    .parent-tabs {
+        gap: 3px;
+        padding: 8px 10px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+    }
+
+    .parent-tab {
+        flex-shrink: 0;
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+
+    .parent-content {
+        padding: 20px 15px;
+    }
+
+    .parent-section {
+        padding: 18px;
+    }
+
+    .parent-section-title {
+        font-size: 19px;
+    }
+
+    .parent-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .parent-stat-card {
+        padding: 15px;
+    }
+
+    .parent-stat-value {
+        font-size: 25px;
+    }
+
+    .parent-toolbar {
+        flex-direction: column;
+    }
+
+    .parent-toolbar input,
+    .parent-toolbar select {
+        width: 100%;
+    }
+
+    .parent-form-actions {
+        flex-direction: column;
+    }
+
+    .parent-form-actions .parent-button {
+        width: 100%;
+    }
+
+    .parent-dialog-content {
+        padding: 16px;
+    }
+}
+

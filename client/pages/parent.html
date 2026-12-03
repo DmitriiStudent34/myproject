@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет родителя</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="parent-page">
+
+    <header class="parent-header">
+        <div class="parent-header-info">
+            <h1>Личный кабинет родителя</h1>
+            <div class="parent-header-subtitle">
+                Взаимодействие с учебным заведением
+            </div>
+        </div>
+
+        <div class="parent-header-user">
+            <span class="parent-header-user-name" id="parentHeaderName">
+                Загрузка...
+            </span>
+            <button class="parent-logout" id="logoutBtn" type="button">
+                Выйти
+            </button>
+        </div>
+    </header>
+
+    <nav class="parent-tabs">
+        <button class="parent-tab active" data-tab="dashboard">
+            Главная
+        </button>
+        <button class="parent-tab" data-tab="children">
+            Обучение ребёнка
+        </button>
+        <button class="parent-tab" data-tab="appeals">
+            Мои обращения
+        </button>
+        <button class="parent-tab" data-tab="create">
+            Создать обращение
+        </button>
+    </nav>
+
+    <main class="parent-content">
+
+        <!-- Главная -->
+        <section class="parent-section active" id="dashboardSection">
+            <h2 class="parent-section-title">Главная страница</h2>
+
+            <div class="parent-welcome" id="welcomeText">
+                Добро пожаловать в личный кабинет!
+            </div>
+
+            <div class="parent-statistics">
+                <div class="parent-stat-card">
+                    <div class="parent-stat-title">
+                        Всего обращений
+                    </div>
+                    <div class="parent-stat-value" id="statTotal">0</div>
+                </div>
+
+                <div class="parent-stat-card">
+                    <div class="parent-stat-title">
+                        На рассмотрении
+                    </div>
+                    <div class="parent-stat-value" id="statActive">0</div>
+                </div>
+
+                <div class="parent-stat-card">
+                    <div class="parent-stat-title">
+                        Рассмотрено и закрыто
+                    </div>
+                    <div class="parent-stat-value" id="statCompleted">0</div>
+                </div>
+
+                <div class="parent-stat-card">
+                    <div class="parent-stat-title">
+                        Обращения с ответами
+                    </div>
+                    <div class="parent-stat-value" id="statAnswers">0</div>
+                </div>
+            </div>
+
+            <div class="parent-panel">
+                <h3>Информация о личном кабинете</h3>
+                <p>
+                    В личном кабинете можно просматривать сведения об обучении
+                    детей, направлять обращения сотрудникам учебного заведения,
+                    получать ответы и отслеживать состояние ранее отправленных
+                    обращений.
+                </p>
+            </div>
+
+            <div class="parent-panel">
+                <h3>Мои дети</h3>
+                <div id="dashboardChildren" class="parent-children-preview">
+                    <div class="parent-empty">Загрузка сведений...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Обучение ребёнка -->
+        <section class="parent-section" id="childrenSection">
+            <h2 class="parent-section-title">Сведения об обучении детей</h2>
+
+            <div class="parent-notice">
+                Здесь отображаются сведения об обучающихся, связанные
+                с вашей учётной записью.
+            </div>
+
+            <div id="childrenContainer" class="parent-children-grid">
+                <div class="parent-empty">Загрузка сведений...</div>
+            </div>
+        </section>
+
+        <!-- Мои обращения -->
+        <section class="parent-section" id="appealsSection">
+            <h2 class="parent-section-title">Мои обращения</h2>
+
+            <div class="parent-toolbar">
+                <input
+                    type="text"
+                    id="appealSearch"
+                    placeholder="Поиск по номеру или тексту обращения"
+                >
+
+                <select id="appealStatusFilter">
+                    <option value="">Все статусы</option>
+                    <option value="Новое">Новое</option>
+                    <option value="Зарегистрировано">Зарегистрировано</option>
+                    <option value="В работе">В работе</option>
+                    <option value="Ожидает уточнения">Ожидает уточнения</option>
+                    <option value="Рассмотрено">Рассмотрено</option>
+                    <option value="Закрыто">Закрыто</option>
+                </select>
+
+                <button class="parent-button parent-button--secondary"
+                        id="refreshAppealsBtn" type="button">
+                    Обновить
+                </button>
+            </div>
+
+            <div id="appealsMessage"></div>
+
+            <div class="parent-table-wrapper">
+                <table class="parent-table">
+                    <thead>
+                        <tr>
+                            <th>Номер</th>
+                            <th>Дата</th>
+                            <th>Категория</th>
+                            <th>Тема</th>
+                            <th>Статус</th>
+                            <th>Ответы</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appealsTableBody">
+                        <tr>
+                            <td colspan="7" class="parent-empty">
+                                Загрузка обращений...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Создание обращения -->
+        <section class="parent-section" id="createSection">
+            <h2 class="parent-section-title">Создание обращения</h2>
+
+            <div class="parent-panel">
+                <p>
+                    Заполните форму, чтобы направить запрос сотрудникам
+                    учебного заведения. После отправки обращение появится
+                    в разделе «Мои обращения».
+                </p>
+
+                <form id="createAppealForm" class="parent-form">
+
+                    <div class="parent-form-group">
+                        <label for="appealCategory">Категория обращения *</label>
+                        <select id="appealCategory" required>
+                            <option value="">Выберите категорию</option>
+                        </select>
+                    </div>
+
+                    <div class="parent-form-group">
+                        <label for="appealTopic">Тема обращения *</label>
+                        <select id="appealTopic" required>
+                            <option value="">Выберите тему</option>
+                        </select>
+                    </div>
+
+                    <div class="parent-form-group">
+                        <label for="appealPriority">Приоритет *</label>
+                        <select id="appealPriority" required>
+                            <option value="">Выберите приоритет</option>
+                        </select>
+                    </div>
+
+                    <div class="parent-form-group">
+                        <label for="appealText">Текст обращения *</label>
+                        <textarea
+                            id="appealText"
+                            rows="7"
+                            minlength="10"
+                            maxlength="5000"
+                            placeholder="Опишите ваш вопрос..."
+                            required
+                        ></textarea>
+                        <div class="parent-form-hint">
+                            Минимум 10, максимум 5000 символов.
+                        </div>
+                    </div>
+
+                    <div id="createAppealMessage"></div>
+
+                    <div class="parent-form-actions">
+                        <button
+                            type="submit"
+                            class="parent-button parent-button--primary"
+                            id="sendAppealBtn"
+                        >
+                            Отправить обращение
+                        </button>
+
+                        <button
+                            type="reset"
+                            class="parent-button parent-button--secondary"
+                            id="resetAppealBtn"
+                        >
+                            Очистить форму
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Окно подробностей обращения -->
+    <dialog class="parent-dialog" id="appealDialog">
+        <div class="parent-dialog-header">
+            <h2>Информация об обращении</h2>
+            <button type="button" class="parent-dialog-close"
+                    id="closeAppealDialog" aria-label="Закрыть">
+                ×
+            </button>
+        </div>
+
+        <div class="parent-dialog-content" id="appealDialogContent">
+            Загрузка...
+        </div>
+
+        <div class="parent-dialog-footer">
+            <button type="button" class="parent-button parent-button--secondary"
+                    id="closeAppealDialogBtn">
+                Закрыть
+            </button>
+        </div>
+    </dialog>
+
+    <footer class="parent-footer">
+        Московский университет имени С. Ю. Витте
+    </footer>
+
+    <script src="../js/parent.js"></script>
+</body>
+</html>
