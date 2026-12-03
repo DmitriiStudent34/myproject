@@ -4,65 +4,300 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Личный кабинет администратора</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <title>Кабинет администратора</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
 
-    <header class="header">
-        <div class="header_logo">
-            <img src="../images/logo.jpg" alt="Логотип университета">
+<body class="admin-page">
+
+    <header class="admin-header">
+        <div class="admin-header-info">
+            <h1>Кабинет администратора</h1>
+            <div class="admin-header-subtitle">Управление пользователями веб-сервиса</div>
         </div>
-        <div class="header_label">ЛИЧНЫЙ КАБИНЕТ</div>
+
+        <button type="button" class="admin-logout-btn" id="logoutBtn">
+            Выйти
+        </button>
     </header>
 
-    <main class="login-page">
-        <section class="login-container">
-            <h1>Панель администратора</h1>
+    <main class="admin-main">
 
-            <div id="userInfo"></div>
+        <div class="admin-intro">
+            <h2>Управление пользователями</h2>
+            <p>
+                Создание и редактирование учётных записей,
+                назначение ролей и управление доступом к веб-сервису.
+            </p>
+        </div>
 
-            <button class="button button--primary" id="logoutButton">
-                Выйти из системы
+        <nav class="admin-tabs">
+            <button class="admin-tab active" data-tab="users">
+                Пользователи
             </button>
+
+            <button class="admin-tab" data-tab="create">
+                Создать пользователя
+            </button>
+        </nav>
+
+        <!-- Вкладка пользователей -->
+        <section class="admin-section active" id="usersSection">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Учётные записи</h2>
+                    <p>Список зарегистрированных пользователей веб-сервиса</p>
+                </div>
+
+                <button type="button" class="btn-primary" id="refreshUsersBtn">
+                    Обновить список
+                </button>
+            </div>
+
+            <div class="admin-toolbar">
+
+                <div class="admin-search">
+                    <label for="searchUsers">Поиск пользователя</label>
+                    <input
+                        type="text"
+                        id="searchUsers"
+                        placeholder="Введите логин или ФИО"
+                    >
+                </div>
+
+                <div class="admin-filter">
+                    <label for="filterRole">Роль пользователя</label>
+                    <select id="filterRole">
+                        <option value="">Все роли</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="admin-summary" id="usersSummary">
+                Загружено пользователей: 0
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-users-table">
+                    <thead>
+                        <tr>
+                            <th>Логин</th>
+                            <th>ФИО</th>
+                            <th>Роль</th>
+                            <th>Телефон</th>
+                            <th>Должность</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="6" class="admin-table-message">
+                                Загрузка пользователей...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="usersMessage" class="admin-message" role="status"></div>
+
         </section>
+
+        <!-- Вкладка создания пользователя -->
+        <section class="admin-section" id="createSection">
+
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Создание учётной записи</h2>
+                    <p>Заполните сведения о новом пользователе</p>
+                </div>
+            </div>
+
+            <form id="createUserForm" class="admin-form">
+
+                <div class="admin-form-grid">
+
+                    <div class="admin-field">
+                        <label for="newLastName">Фамилия *</label>
+                        <input type="text" id="newLastName" required maxlength="100">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newFirstName">Имя *</label>
+                        <input type="text" id="newFirstName" required maxlength="100">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newMiddleName">Отчество</label>
+                        <input type="text" id="newMiddleName" maxlength="100">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newBirthDate">Дата рождения</label>
+                        <input type="date" id="newBirthDate">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newLogin">Логин *</label>
+                        <input type="text" id="newLogin" required maxlength="100" autocomplete="off">
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newPassword">Пароль *</label>
+                        <input
+                            type="password"
+                            id="newPassword"
+                            required
+                            minlength="6"
+                            autocomplete="new-password"
+                        >
+                    </div>
+
+                    <div class="admin-field">
+                        <label for="newRole">Роль пользователя *</label>
+                        <select id="newRole" required>
+                            <option value="">Выберите роль</option>
+                        </select>
+                    </div>
+
+                    <div class="admin-field" id="newPhoneField">
+                        <label for="newPhone">Контактный телефон *</label>
+                        <input type="tel" id="newPhone" maxlength="30">
+                    </div>
+
+                    <div class="admin-field" id="newPositionField">
+                        <label for="newPosition">Должность *</label>
+                        <select id="newPosition">
+                            <option value="">Выберите должность</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="admin-form-note">
+                    Поля, отмеченные звёздочкой, обязательны для заполнения.
+                    Для родителя указывается контактный телефон.
+                    Для сотрудника, руководителя и администратора указывается должность.
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" class="btn-primary" id="createUserBtn">
+                        Создать пользователя
+                    </button>
+
+                    <button type="reset" class="btn-secondary" id="resetCreateFormBtn">
+                        Очистить форму
+                    </button>
+                </div>
+
+                <div id="createUserMessage" class="admin-message" role="status"></div>
+
+            </form>
+
+        </section>
+
     </main>
 
-    <script>
-        async function checkUser() {
-            const response = await fetch('/api/auth/me', {
-                credentials: 'include'
-            });
+    <!-- Окно редактирования -->
+    <dialog id="editUserDialog" class="admin-dialog">
 
-            if (!response.ok) {
-                window.location.href = '/';
-                return;
-            }
+        <div class="admin-dialog-header">
+            <div>
+                <h2>Редактирование пользователя</h2>
+                <p>Изменение данных учётной записи</p>
+            </div>
 
-            const data = await response.json();
+            <button type="button" class="admin-dialog-close" id="closeEditBtn" aria-label="Закрыть">
+                &times;
+            </button>
+        </div>
 
-            if (data.user.role_code !== 'ADMIN') {
-                window.location.href = '/';
-                return;
-            }
+        <form id="editUserForm" class="admin-form">
 
-            document.getElementById('userInfo').textContent =
-                'Пользователь: ' + data.user.login +
-                ' | Роль: ' + data.user.role_title;
-        }
+            <input type="hidden" id="editUserId">
 
-        document.getElementById('logoutButton')
-            .addEventListener('click', async () => {
-                await fetch('/api/auth/logout', {
-                    method: 'POST',
-                    credentials: 'include'
-                });
+            <div class="admin-form-grid">
 
-                window.location.href = '/';
-            });
+                <div class="admin-field">
+                    <label for="editLastName">Фамилия *</label>
+                    <input type="text" id="editLastName" required maxlength="100">
+                </div>
 
-        checkUser();
-    </script>
+                <div class="admin-field">
+                    <label for="editFirstName">Имя *</label>
+                    <input type="text" id="editFirstName" required maxlength="100">
+                </div>
+
+                <div class="admin-field">
+                    <label for="editMiddleName">Отчество</label>
+                    <input type="text" id="editMiddleName" maxlength="100">
+                </div>
+
+                <div class="admin-field">
+                    <label for="editBirthDate">Дата рождения</label>
+                    <input type="date" id="editBirthDate">
+                </div>
+
+                <div class="admin-field">
+                    <label for="editLogin">Логин *</label>
+                    <input type="text" id="editLogin" required maxlength="100" autocomplete="off">
+                </div>
+
+                <div class="admin-field">
+                    <label for="editPassword">Новый пароль</label>
+                    <input
+                        type="password"
+                        id="editPassword"
+                        minlength="6"
+                        autocomplete="new-password"
+                        placeholder="Оставьте пустым, чтобы не менять"
+                    >
+                </div>
+
+                <div class="admin-field">
+                    <label for="editRole">Роль пользователя *</label>
+                    <select id="editRole" required></select>
+                </div>
+
+                <div class="admin-field" id="editPhoneField">
+                    <label for="editPhone">Контактный телефон *</label>
+                    <input type="tel" id="editPhone" maxlength="30">
+                </div>
+
+                <div class="admin-field" id="editPositionField">
+                    <label for="editPosition">Должность *</label>
+                    <select id="editPosition">
+                        <option value="">Выберите должность</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="admin-form-note">
+                При смене роли между родителем и сотрудником потребуется создать
+                отдельную учётную запись соответствующего типа.
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="btn-primary" id="saveEditBtn">
+                    Сохранить изменения
+                </button>
+
+                <button type="button" class="btn-secondary" id="cancelEditBtn">
+                    Отмена
+                </button>
+            </div>
+
+            <div id="editUserMessage" class="admin-message" role="status"></div>
+
+        </form>
+
+    </dialog>
+
+    <script src="/js/admin.js"></script>
 
 </body>
 </html>

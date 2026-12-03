@@ -13,6 +13,7 @@ const authRoutes = require('./routes/auth');
 const parentRoutes = require('./routes/parent');
 const employeeRoutes = require('./routes/employee');
 const managerRoutes = require('./routes/manager');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -44,6 +45,9 @@ app.use('/api/employee', employeeRoutes);
 
 // Маршруты руководителя
 app.use('/api/manager', managerRoutes);
+
+// Маршруты администратора
+app.use('/api/admin', adminRoutes);
 
 // Проверка подключения к базе данных
 app.get('/api/health', async (req, res) => {
